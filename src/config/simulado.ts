@@ -10,32 +10,12 @@ type Servicios = typeof import("@/services/adminService") &
   typeof import("@/services/domainService") &
   typeof import("@/services/queries") &
   typeof import("@/services/reportService") &
-  typeof import("@/services/settingsService") &
   typeof import("@/services/userService");
 
 /** Nombre de una función exportada por los servicios. Un nombre mal escrito no compila. */
 export type FuncionDeServicio = keyof Servicios;
 
-export const FUNCIONES_SIMULADAS: readonly FuncionDeServicio[] = [
-  // Usuarios (userService.ts)
-  "getUsers",
-  "inviteUser",
-  "changeUserRole",
-  // Llaves de API, webhooks y bitácora (adminService.ts)
-  "getApiKeys",
-  "createApiKey",
-  "revokeApiKey",
-  "getIntegrations",
-  "createIntegration",
-  "setIntegrationEnabled",
-  "getAuditLog",
-  // Políticas de alerta (settingsService.ts)
-  "getSettings",
-  "getAlertPolicies",
-  "updateAlertPolicies",
-  // Reportes (reportService.ts)
-  "getReports",
-];
+export const FUNCIONES_SIMULADAS: readonly FuncionDeServicio[] = [];
 
 /** Prefijo de toda llave o token inventado por el portal (regla 7 del equipo). */
 export const PREFIJO_FALSO = "CIRDAN_FAKE_";

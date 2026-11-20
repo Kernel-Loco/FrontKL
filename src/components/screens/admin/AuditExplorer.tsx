@@ -6,7 +6,10 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { INPUT, SELECT } from "@/components/ui/Field";
 import { AUDIT_ACTION_LABELS, AUDIT_ACTOR_LABELS } from "@/config/labels";
-import type { AuditActorType, AuditEntry } from "@/types";
+import { formatDateTime } from "@/lib/format";
+import { verifyAuditLog } from "@/services/adminService";
+import { getErrorMessage } from "@/services/errors";
+import type { AuditActorType, AuditEntry, AuditVerification } from "@/types";
 import { AuditTable } from "./AuditTable";
 import { tx } from "@/i18n/tx";
 
@@ -16,6 +19,26 @@ export function AuditExplorer({ entries }: { entries: AuditEntry[] }) {
   const integrityId = useId();
   const [query, setQuery] = useState("");
   const [actor, setActor] = useState<AuditActorType | "">("");
+  const [verifying, setVerifying] = useState(false);
+  const [verification, setVerification] = useState<AuditVerification | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
+  const onVerify = async () => {
+    setVerifying(true);
+    setVerifyError(null);
+    try {
+      setVerification(await verifyAuditLog());
+    } catch (error) {
+      setVerifyError(getErrorMessage(error, { apiMessageOn403: true }));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  let integrityText = tx("Cada registro va encadenado con el hash del anterior. Verifica que nadie cambió ni borró ninguno.");
+  if (verifyError) integrityText = verifyError;
+  else if (verification?.status === "intact") integrityText = tx("Íntegra: {0} registros revisados el {1}.", verification.checked, formatDateTime(verification.verified_at));
+  else if (verification?.first_broken) integrityText = tx("Cadena rota en el registro {0}: {1}.", verification.first_broken.chain_seq, verification.first_broken.reason);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -31,10 +54,10 @@ export function AuditExplorer({ entries }: { entries: AuditEntry[] }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-lt-border p-5">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-lt-text">{tx("Integridad de la bitácora")}</h2>
-          <p id={integrityId} className="mt-1 text-xs text-lt-muted">
-            {tx("La verificación todavía no está disponible. Los registros mostrados son de ejemplo y no permiten comprobar la cadena real.")}</p>
+          <p id={integrityId} role="status" className={`mt-1 text-xs ${verification?.status === "broken" || verifyError ? "text-lt-red" : "text-lt-muted"}`}>
+            {integrityText}</p>
         </div>
-        <ActionButton variant="secondary" disabled aria-describedby={integrityId}>
+        <ActionButton variant="secondary" loading={verifying} onClick={onVerify} aria-describedby={integrityId}>
           {tx("Verificar integridad")}</ActionButton>
       </div>
       <div className="grid gap-3 border-b border-lt-border p-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

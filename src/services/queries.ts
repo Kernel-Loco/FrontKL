@@ -3,10 +3,16 @@
 // Las acciones de los botones (escanear, registrar, explicación) están en domainService.ts y
 // scanService.ts, que corren en el navegador.
 import { apiGet } from "@/lib/apiServer";
+import { toOrgUser } from "@/lib/usuarios";
 import type {
+  ApiOrgUser,
+  AuditEntry,
+  OrgUser,
+  TeamsIntegration,
   Asset,
   ActionPlan,
   PlanGrouping,
+  ApiKey,
   Domain,
   DomainFindings,
   DomainRemediation,
@@ -25,6 +31,20 @@ import type {
 const path = (fqdn: string) => encodeURIComponent(fqdn);
 
 export const getDomains = () => apiGet<ListResponse<Domain>>("/domains");
+
+export const getApiKeys = () => apiGet<ListResponse<ApiKey>>("/api-keys");
+
+/** Usuarios de la empresa (solo Admin). */
+export async function getUsers(): Promise<ListResponse<OrgUser>> {
+  const response = await apiGet<ListResponse<ApiOrgUser>>("/users");
+  return { items: response.items.map(toOrgUser), total: response.total };
+}
+
+/** Bitácora de la empresa, de la más nueva a la más vieja (solo Admin). La API da hasta 1000 por página. */
+export const getAuditLog = (limit = 500) => apiGet<ListResponse<AuditEntry>>(`/audit-log?limit=${limit}`);
+
+/** El canal de Teams de la empresa, sin la URL del flujo (solo Admin). */
+export const getTeamsIntegration = () => apiGet<TeamsIntegration>("/integrations/teams");
 
 /** Hallazgos abiertos por omisión. Con `estado`, los de ese estado de triage o todos (RC-133). */
 export const getDomainFindings = (fqdn: string, estado: FindingStatusFilter = "open") =>
