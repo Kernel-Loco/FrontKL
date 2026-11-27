@@ -9,7 +9,7 @@ import { ASVS } from "./asvs.ts";
 
 // Huella del requisito, el estado y el texto público de cada fila de la revisión del 23 de noviembre de 2026. Es la
 // misma que revisa la prueba de la revisión en el backend: si cambia allá, se copian de nuevo los textos y cambia aquí.
-const HUELLA_DE_LA_REVISION = "a433b1acf2973733e20e79f6174648b1d885ccc0921a434d6d82d5ac323f3c72";
+const HUELLA_DE_LA_REVISION = "331a976eda5be2e3c1caabfa73cdbc35aaf4fc9d173b3832b5072c9e15489cc2";
 
 const ESTADOS = ["Cumple", "No cumple", "No aplica"];
 
