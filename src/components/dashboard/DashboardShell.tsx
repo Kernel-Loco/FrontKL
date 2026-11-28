@@ -23,7 +23,8 @@ const DEMO_ORGANIZATIONS = new Set(["Acme Demo", "Beta Corp"]);
 const DBIP_URL = "https://db-ip.com";
 const CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/";
 const FOOTER_LINK = "underline underline-offset-2 hover:text-lt-text";
-const NEW_TAB = <span lang="es" className="sr-only"> {" "}{tx("(se abre en una pestaña nueva)")}</span>;
+// Se arma en cada render: fuera de una función, tx() correría una sola vez y el servidor y el navegador dirían cosas distintas.
+const NewTab = () => <span className="sr-only"> {tx("(se abre en una pestaña nueva)")}</span>;
 
 function subscribeToTheme(onChange: () => void) {
   window.addEventListener("storage", onChange);
@@ -145,11 +146,11 @@ export function DashboardShell({ user, badges, children }: DashboardShellProps) 
             {tx("Términos de uso")}</Link>
           {" · "}
           <a href={DBIP_URL} lang="en" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
-            {tx("IP Geolocation by DB-IP")}{NEW_TAB}
+            {tx("IP Geolocation by DB-IP")}<NewTab />
           </a>
           {" · "}
           <a href={CC_BY_URL} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
-            {tx("CC BY 4.0")}{NEW_TAB}
+            {tx("CC BY 4.0")}<NewTab />
           </a>
         </footer>
       </div>
