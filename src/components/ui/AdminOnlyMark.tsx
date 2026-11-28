@@ -8,7 +8,7 @@ export function AdminOnlyMark({ reason = tx("Solo una cuenta con rol Administrad
   return (
     <span title={reason} className="inline-flex items-center gap-2 text-xs font-medium text-lt-muted">
       <span aria-hidden="true" className="h-3.5 w-[3px] rounded-full bg-lt-indigo-soft" />
-      Solo Administrador
+      {tx("Solo Administrador")}
     </span>
   );
 }
