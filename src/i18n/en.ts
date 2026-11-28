@@ -1184,4 +1184,8 @@ export const EN: Record<string, string> = {
   "Último escaneo: {0}, falló": "Last scan: {0}, failed",
   "Último uso": "Last used",
   "último uso {0}": "last used {0}",
+  "Solo un Administrador puede registrar dominios y sus cartas de autorización.": "Only an Administrator can register domains and their authorization letters.",
+  "Solo un Administrador puede verificar el registro TXT de un dominio.": "Only an Administrator can verify a domain's TXT record.",
+  "Solo una cuenta con rol Administrador puede hacer esto.": "Only an account with the Administrator role can do this.",
+  "LowTide, ir al inicio": "LowTide, go to home",
 };

@@ -26,7 +26,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <source src="/auth/oceano.mp4" type="video/mp4" />
         </video>
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-lt-paper/70" />
-        <Link href="/" aria-label="LowTide, ir al inicio" className="self-start rounded-md">
+        <Link href="/" aria-label={tx("LowTide, ir al inicio")} className="self-start rounded-md">
           <Logo tone="light" />
         </Link>
         <div className="my-10 max-w-xl lg:mb-10 lg:mt-32">
