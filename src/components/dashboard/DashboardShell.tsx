@@ -127,7 +127,7 @@ export function DashboardShell({ user, badges, children }: DashboardShellProps) 
         <main id="contenido" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-10 md:py-10">
           {user && DEMO_ORGANIZATIONS.has(user.organization_name) && (
             <p role="status" className="mb-6 flex items-center gap-2 text-sm text-lt-muted">
-              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-lt-amber" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f4d06f]" />
               <span>
                 <span className="font-medium text-lt-text">Datos de demostración.</span> Esta empresa usa información de prueba.
               </span>

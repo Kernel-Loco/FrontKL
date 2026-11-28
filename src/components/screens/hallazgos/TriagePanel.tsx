@@ -2,7 +2,6 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardCheck } from "lucide-react";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { Field, INPUT, SELECT } from "@/components/ui/Field";
@@ -81,7 +80,6 @@ export function TriagePanel({ finding, canTriage }: { finding: DomainFinding; ca
     <section aria-label="Estado del hallazgo" className="rounded-xl bg-lt-surface p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-lt-text">
-          <ClipboardCheck aria-hidden="true" className="h-4 w-4 text-lt-indigo-soft" />
           Estado del hallazgo
         </h3>
         <Badge tone={STATUS_TONE[finding.status]} dot>{FINDING_STATUS_LABELS[finding.status]}</Badge>
