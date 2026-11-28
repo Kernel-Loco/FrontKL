@@ -9,6 +9,7 @@ import { formatRelative } from "@/lib/format";
 import { verifyTxt } from "@/services/domainService";
 import { getErrorMessage } from "@/services/errors";
 import type { Domain, TxtVerification } from "@/types";
+import { tx } from "@/i18n/tx";
 
 export function TxtVerificationList({ items, onChange }: { items: TxtVerification[]; onChange: (domain: Domain, item: TxtVerification) => void }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export function TxtVerificationList({ items, onChange }: { items: TxtVerificatio
       setCopied(value);
       setTimeout(() => setCopied(null), 2000);
     } catch {
-      setMessage("No se pudo copiar. Selecciona el texto y cópialo a mano.");
+      setMessage(tx("No se pudo copiar. Selecciona el texto y cópialo a mano."));
     }
   };
 
@@ -31,7 +32,7 @@ export function TxtVerificationList({ items, onChange }: { items: TxtVerificatio
     try {
       const { domain, txt } = await verifyTxt(fqdn);
       onChange(domain, txt);
-      setMessage(txt.status === "verified" ? `${fqdn}: registro TXT verificado.` : `${fqdn}: el registro TXT no coincide o todavía no se encuentra.`);
+      setMessage(txt.status === "verified" ? tx("{0}: registro TXT verificado.", fqdn) : tx("{0}: el registro TXT no coincide o todavía no se encuentra.", fqdn));
     } catch (error) {
       setMessage(getErrorMessage(error, { apiMessageOn403: true }));
     } finally {
@@ -44,8 +45,8 @@ export function TxtVerificationList({ items, onChange }: { items: TxtVerificatio
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-[15px] font-semibold text-lt-text">Verificación TXT</h3>
-        <AdminOnlyMark reason="Solo un Administrador puede verificar el registro TXT de un dominio." />
+        <h3 className="text-[15px] font-semibold text-lt-text">{tx("Verificación TXT")}</h3>
+        <AdminOnlyMark reason={tx("Solo un Administrador puede verificar el registro TXT de un dominio.")} />
       </div>
       <ul className="mt-3 divide-y divide-lt-border">
         {items.map((item) => (
@@ -57,12 +58,10 @@ export function TxtVerificationList({ items, onChange }: { items: TxtVerificatio
               </span>
               {item.status === "verified" ? (
                 <span className="flex items-center gap-1 text-xs font-medium text-lt-teal">
-                  <Check aria-hidden="true" className="h-3.5 w-3.5" /> Verificado
-                </span>
+                  <Check aria-hidden="true" className="h-3.5 w-3.5" /> {" "}{tx("Verificado")}</span>
               ) : (
                 <span className="flex items-center gap-1 text-xs font-medium text-lt-amber">
-                  <Hourglass aria-hidden="true" className="h-3.5 w-3.5" /> Pendiente
-                </span>
+                  <Hourglass aria-hidden="true" className="h-3.5 w-3.5" /> {" "}{tx("Pendiente")}</span>
               )}
             </div>
             {item.status !== "verified" && (
@@ -70,19 +69,18 @@ export function TxtVerificationList({ items, onChange }: { items: TxtVerificatio
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-lt-bg px-3 py-2">
                   <code className="min-w-0 break-all tabular-nums text-xs text-lt-text">{item.expected_value}</code>
                   <ActionButton variant="secondary" size="sm" disabled={item.expected_value.includes(PREFIJO_FALSO)} onClick={() => copy(item.expected_value)} className="!border-lt-indigo/50 !text-lt-indigo-soft">
-                    {copied === item.expected_value ? "Copiado" : "Copiar"}
+                    {copied === item.expected_value ? tx("Copiado") : tx("Copiar")}
                   </ActionButton>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="min-w-0 break-words text-[11px] text-lt-faint">
                     {item.expected_value.includes(PREFIJO_FALSO)
-                      ? "Este dominio es simulado y no se puede verificar."
-                      : `Publícalo como registro TXT en ${item.fqdn} y verifica.`}
+                      ? tx("Este dominio es simulado y no se puede verificar.")
+                      : tx("Publícalo como registro TXT en {0} y verifica.", item.fqdn)}
                   </p>
                   <ActionButton variant="ghost" size="sm" disabled={checking !== null || item.expected_value.includes(PREFIJO_FALSO)} loading={checking === item.fqdn} onClick={() => check(item.fqdn)}>
                     {checking !== item.fqdn && <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />}
-                    Verificar ahora
-                  </ActionButton>
+                    {tx("Verificar ahora")}</ActionButton>
                 </div>
               </div>
             )}
@@ -92,7 +90,7 @@ export function TxtVerificationList({ items, onChange }: { items: TxtVerificatio
       <p aria-live="polite" className="mt-2 text-xs text-lt-muted">
         {message}
       </p>
-      {latest && <p className="mt-1 tabular-nums text-[11px] text-lt-faint">Actualizado {formatRelative(latest)}</p>}
+      {latest && <p className="mt-1 tabular-nums text-[11px] text-lt-faint">{tx("Actualizado")}{" "}{formatRelative(latest)}</p>}
     </div>
   );
 }
