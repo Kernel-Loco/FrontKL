@@ -9,10 +9,25 @@ El backend (base de datos, API y recolectores OSINT) está en [BackKL](https://g
 
 Cirdan es el nombre clave del proyecto y se queda a propósito en el código (RC-209): en las rutas `cirdan/` de BackKL que citan los comentarios, en el registro TXT `cirdan-verification=<token>` que publica el cliente y en el prefijo `CIRDAN_FAKE_` de los datos simulados. Lo demás que ve la persona usuaria dice LowTide. Por qué no se renombró, en el [README de BackKL](https://github.com/Kernel-Loco/BackKL#readme).
 
+## Documentación
+
+- [Manual de usuario](docs/manual/README.md): un recorrido por tarea, con capturas (entrar, dar de alta un dominio, leer
+  el score, plan de acción, reportes, inventario y administración). Las capturas se sacan de nuevo con
+  `scripts/capturas_manual.mjs`, contra un portal local con los datos de demo.
+- [Instalar LowTide desde cero](https://github.com/Kernel-Loco/BackKL/blob/dev/docs/instalacion.md), el backend y este
+  portal, con el compose o con Terraform.
+- La API: [`openapi.json`](https://github.com/Kernel-Loco/BackKL/blob/dev/docs/openapi.json) y el
+  [contrato](https://github.com/Kernel-Loco/BackKL/blob/dev/docs/contrato_api_v1.md) en BackKL.
+
+## Licencia
+
+Apache 2.0, como BackKL ([`LICENSE`](LICENSE)). Las dependencias, fuentes y medios de terceros están en
+[`NOTICE`](NOTICE).
+
 ## Requisitos
 
 - Node.js 20 desde la 20.19, 22 desde la 22.13 o 24 en adelante. Las series 21 y 23 no sirven. El equipo usa Node 22, así que revisa que sea 22.13 o más reciente. Next 16 pide 20.9, pero `npm run lint` usa ESLint 10, que pide esas versiones. Con Node 18 no arranca.
-- Internet la primera vez que se compila, para descargar las fuentes Inter y Montserrat de Google Fonts.
+- Internet la primera vez que se compila, para descargar las fuentes Inter y Barlow Condensed de Google Fonts.
 
 ## Arranque
 
