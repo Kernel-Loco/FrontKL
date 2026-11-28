@@ -13,7 +13,7 @@ import { getFindingExplanation } from "@/services/domainService";
 import { getErrorMessage } from "@/services/errors";
 import { SHAP_LABELS, shapDisplay, shapLegend, shapPhrase, shapTone } from "@/lib/shap";
 import type { DomainFinding, FindingExplanation } from "@/types";
-import { tx } from "@/i18n/tx";
+import { tx, txApi } from "@/i18n/tx";
 
 interface Factor {
   label: string;
@@ -38,7 +38,7 @@ function factorsOf(explanation: FindingExplanation): Factor[] {
       }));
   }
   return explanation.factors.map((f) => ({
-    label: f.label,
+    label: txApi(f.label),
     value: f.points,
     display: `${f.points > 0 ? "+" : "−"}${Math.abs(f.points)} pts`,
     tone: f.points >= 0 ? POINTS_TONE.up : POINTS_TONE.down,
@@ -97,8 +97,8 @@ export function ExplanationPanel({ finding }: { finding: DomainFinding }) {
             {(explanation.rule_title || explanation.meaning) && (
               <section aria-labelledby="explicacion-significa" className="mt-4">
                 <h3 id="explicacion-significa" className="text-sm text-lt-text">{tx("Qué significa")}</h3>
-                {explanation.rule_title && <p className="mt-1 text-sm font-semibold text-lt-text">{explanation.rule_title}</p>}
-                {explanation.meaning && <p className="mt-1 text-sm leading-relaxed text-lt-muted">{explanation.meaning}</p>}
+                {explanation.rule_title && <p className="mt-1 text-sm font-semibold text-lt-text">{txApi(explanation.rule_title)}</p>}
+                {explanation.meaning && <p className="mt-1 text-sm leading-relaxed text-lt-muted">{txApi(explanation.meaning)}</p>}
               </section>
             )}
             <section aria-labelledby="explicacion-calculo" className="mt-4">
@@ -108,7 +108,7 @@ export function ExplanationPanel({ finding }: { finding: DomainFinding }) {
                 {explanation.explanation_model_version && <> {" "}{tx("La confianza y el SHAP son del modelo")}{" "}{explanation.explanation_model_version}.</>}
               </p>
             </section>
-            <p className="mt-4 text-sm leading-relaxed text-lt-muted">{explanation.summary}</p>
+            <p className="mt-4 text-sm leading-relaxed text-lt-muted">{txApi(explanation.summary)}</p>
             {topShap.length > 0 ? (
               <>
                 <h3 className="mt-5 text-sm text-lt-text">{tx("Lo que más influyó")}</h3>
@@ -167,7 +167,7 @@ export function ExplanationPanel({ finding }: { finding: DomainFinding }) {
             )}
             <div className="mt-5 rounded-lg bg-lt-raised p-4">
               <p className="text-sm font-semibold text-lt-text">{tx("Recomendación")}</p>
-              <p className="mt-1 text-sm leading-relaxed text-lt-muted">{explanation.recommendation}</p>
+              <p className="mt-1 text-sm leading-relaxed text-lt-muted">{txApi(explanation.recommendation)}</p>
             </div>
             {marcosDelHallazgo(explanation.frameworks ?? finding.frameworks).length > 0 && (
               <div className="mt-5 border-t border-lt-border pt-4">

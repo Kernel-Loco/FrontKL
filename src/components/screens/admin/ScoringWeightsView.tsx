@@ -7,7 +7,7 @@ import { mismosCortes } from "@/lib/bandas";
 import { formatDateTime } from "@/lib/format";
 import type { Category, ScoringWeights } from "@/types";
 import { ScoringWeightsEditor } from "./ScoringWeightsEditor";
-import { tx } from "@/i18n/tx";
+import { tx, txApi } from "@/i18n/tx";
 
 const TH = "px-3 py-3 text-left text-xs font-medium text-lt-muted first:pl-5 last:pr-5";
 const TD = "px-3 py-3 align-middle text-sm text-lt-text first:pl-5 last:pr-5";
@@ -103,9 +103,9 @@ export function ScoringWeightsView({ weights }: { weights: ScoringWeights }) {
                   <td className={`${TD} max-w-sm text-[13px]`}>
                     {rule.title ? (
                       <>
-                        <span className="text-lt-text">{rule.title}</span>
+                        <span className="text-lt-text">{txApi(rule.title)}</span>
                         <span className="block tabular-nums text-[11px] text-lt-faint">{rule.code}</span>
-                        {rule.meaning && <span className="block text-xs leading-relaxed text-lt-muted">{rule.meaning}</span>}
+                        {rule.meaning && <span className="block text-xs leading-relaxed text-lt-muted">{txApi(rule.meaning)}</span>}
                       </>
                     ) : (
                       <span className="tabular-nums">{rule.code}</span>

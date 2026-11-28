@@ -5,6 +5,7 @@
 // - en el servidor, de la cookie de la petición en curso (serverLocale.ts, que carga el layout raíz).
 import { DEFAULT_LOCALE, isLocale, type Locale } from "./config";
 import { EN } from "./en";
+import { EN_API } from "./enApi";
 
 type LocaleReader = () => string | undefined;
 const registry = globalThis as typeof globalThis & { __lowtideLocale?: LocaleReader };
@@ -50,3 +51,18 @@ export function localized<T extends object>(source: T): T {
 
 /** Formato de fechas y números según el idioma activo. */
 export const intlLocale = (): string => (activeLocale() === "en" ? "en-US" : "es-MX");
+
+/** Plantillas del API con datos en medio (cirdan/score/motor.py). */
+const API_PATTERNS: [RegExp, string][] = [[/^Severidad (\S+) x peso (\S+) \(tope (\S+)\)$/, "Severity $1 × weight $2 (cap $3)"]];
+
+/**
+ * Texto que manda la API (RC-377): el catálogo de reglas y los textos fijos del motor de score, en el idioma activo.
+ * Los títulos de cada hallazgo se arman por escaneo y se quedan en español (lo dice <ApiSpanishNote>).
+ */
+export function txApi(text: string | null | undefined): string {
+  if (!text || activeLocale() !== "en") return text ?? "";
+  const exact = EN_API[text];
+  if (exact) return exact;
+  for (const [pattern, replacement] of API_PATTERNS) if (pattern.test(text)) return text.replace(pattern, replacement);
+  return text;
+}

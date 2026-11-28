@@ -16,7 +16,7 @@ import { reduccion, urlPlan, type Agrupar } from "@/lib/planAcumulado";
 import { getErrorMessage } from "@/services/errors";
 import { downloadActionPlan, simulateActionPlan, type PlanExportFormat } from "@/services/planService";
 import type { ActionPlan, ActionPlanSimulation, Category, PlanAction, PlanAssetAction } from "@/types";
-import { tx, localized } from "@/i18n/tx";
+import { tx, localized, txApi } from "@/i18n/tx";
 
 const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
 
@@ -159,7 +159,7 @@ export function ActionPlanExplorer({
                     {action.recommendations.map((r) => (
                       <li key={r.rule_code} className="text-sm leading-relaxed text-lt-text">
                         <span className="text-xs font-semibold text-lt-muted">{CATEGORY_LABELS[r.category]} · </span>
-                        {r.recommendation}
+                        {txApi(r.recommendation)}
                       </li>
                     ))}
                   </ul>
@@ -176,7 +176,7 @@ export function ActionPlanExplorer({
                       checked={checked}
                       onChange={() => toggle(action.id)}
                       className={`${CHECKBOX} mt-1`}
-                      aria-label={tx("Simular: {0}", action.recommendation)}
+                      aria-label={tx("Simular: {0}", txApi(action.recommendation))}
                     />
                     <div className="min-w-0 flex-1">
                       <label htmlFor={`action-${action.id}`} className="block cursor-pointer">
@@ -184,7 +184,7 @@ export function ActionPlanExplorer({
                           <span className="text-xs font-semibold text-lt-muted">{CATEGORY_LABELS[action.category]}</span>
                           <span className="text-xs text-lt-faint">{cantidad(action.finding_count, "hallazgo")}</span>
                         </span>
-                        <span className="mt-1 block text-sm leading-relaxed text-lt-text">{action.recommendation}</span>
+                        <span className="mt-1 block text-sm leading-relaxed text-lt-text">{txApi(action.recommendation)}</span>
                         <Impacto action={action} />
                       </label>
                       {canSeeFindings && (

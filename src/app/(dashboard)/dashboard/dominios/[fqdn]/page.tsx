@@ -28,6 +28,7 @@ import { ServiceError } from "@/services/errors";
 import { getDomainAssets, getDomainFindings, getDomains, getDomainScore, getScans, getScoreHistory } from "@/services/queries";
 import type { Severity } from "@/types";
 import { tx } from "@/i18n/tx";
+import { apiSpanishNote } from "@/components/ui/ApiSpanishNote";
 
 type Props = { params: Promise<{ fqdn: string }> };
 
@@ -128,6 +129,7 @@ export default async function DomainDetailPage({ params }: Props) {
   ) : (
     <Card
       title={tx("Hallazgos más críticos")}
+      description={apiSpanishNote()}
       padded={false}
       action={
         canSeeFindings && findings.total > 0 ? (
