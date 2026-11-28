@@ -109,7 +109,7 @@ export const ASVS = {
     { id: "V11.3.1", titulo: "Sin modos de bloque inseguros (ECB) ni rellenos débiles", estado: "Cumple", texto: "Los datos se cifran con AES-256-GCM." },
     { id: "V11.3.2", titulo: "Solo cifrados aprobados, como AES-GCM", estado: "Cumple", texto: "Solo se usan cifrados aprobados." },
     { id: "V11.4.1", titulo: "Solo funciones hash aprobadas; nunca MD5 con fines criptográficos", estado: "Cumple", texto: "Contraseñas con argon2id y tokens con SHA-256; ningún hash débil protege datos." },
-    { id: "V12.1.1", titulo: "Solo TLS 1.2 y 1.3, con 1.3 de preferencia", estado: "No cumple", texto: "En corrección: el sitio prefiere TLS 1.3; falta apagar en el borde las versiones viejas 1.0 y 1.1." },
+    { id: "V12.1.1", titulo: "Solo TLS 1.2 y 1.3, con 1.3 de preferencia", estado: "Cumple", texto: "El sitio solo acepta TLS 1.2 y 1.3, y prefiere 1.3." },
     { id: "V12.2.1", titulo: "TLS en toda conexión con servicios externos, sin bajar a HTTP", estado: "Cumple", texto: "Todo el tráfico va por HTTPS." },
     { id: "V12.2.2", titulo: "Certificados de confianza pública", estado: "Cumple", texto: "El sitio usa un certificado de una autoridad pública." },
     { id: "V13.4.1", titulo: "Desplegar sin metadatos de control de versiones (.git)", estado: "Cumple", texto: "El despliegue no lleva archivos del repositorio." },
