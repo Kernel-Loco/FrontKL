@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { FileCode2, Globe, ShieldCheck, Upload } from "lucide-react";
+import { FileCode2, Globe, Upload } from "lucide-react";
 import { ActionButton } from "@/components/ui/ActionButton";
-import { Badge } from "@/components/ui/Badge";
+import { AdminOnlyMark } from "@/components/ui/AdminOnlyMark";
 import { Card } from "@/components/ui/Card";
 import { CHECKBOX, Field, INPUT } from "@/components/ui/Field";
 import { InlineAlert } from "@/components/ui/InlineAlert";
@@ -138,8 +138,7 @@ export function RegisterDomainForm({ onRegistered, onSent, apiMode }: RegisterDo
       description={tx("Elige cómo llega la carta y marca las actividades del Anexo A que autoriza.")}
       icon={<Globe aria-hidden="true" className="h-4 w-4" />}
       action={
-        <Badge tone="indigo">
-          <ShieldCheck aria-hidden="true" className="h-3 w-3" /> {" "}{tx("Solo Administrador")}</Badge>
+        <AdminOnlyMark reason={tx("Solo un Administrador puede registrar dominios y sus cartas de autorización.")} />
       }
     >
       <div role="radiogroup" aria-label={tx("Cómo llega la carta")} className="mb-4 grid gap-2 sm:grid-cols-3">
