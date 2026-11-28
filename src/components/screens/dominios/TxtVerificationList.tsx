@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Hourglass, RefreshCw, ShieldCheck } from "lucide-react";
+import { Check, Hourglass, RefreshCw } from "lucide-react";
 import { ActionButton } from "@/components/ui/ActionButton";
-import { Badge } from "@/components/ui/Badge";
+import { AdminOnlyMark } from "@/components/ui/AdminOnlyMark";
 import { PREFIJO_FALSO } from "@/config/simulado";
 import { formatRelative } from "@/lib/format";
 import { verifyTxt } from "@/services/domainService";
@@ -45,9 +45,7 @@ export function TxtVerificationList({ items, onChange }: { items: TxtVerificatio
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-[15px] font-semibold text-lt-text">Verificación TXT</h3>
-        <Badge tone="indigo">
-          <ShieldCheck aria-hidden="true" className="h-3 w-3" /> Solo Administrador
-        </Badge>
+        <AdminOnlyMark reason="Solo un Administrador puede verificar el registro TXT de un dominio." />
       </div>
       <ul className="mt-3 divide-y divide-lt-border">
         {items.map((item) => (
