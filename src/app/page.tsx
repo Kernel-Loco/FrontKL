@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Landing } from "@/components/landing/Landing";
+import { isLandingLocale, LANDING_LOCALE_COOKIE } from "@/components/landing/textos";
 import { getServerSession } from "@/lib/session/server";
 import { ServiceError } from "@/services/errors";
 
@@ -18,5 +20,7 @@ export default async function Home() {
     throw error;
   });
   if (session) redirect("/dashboard");
-  return <Landing />;
+  // El idioma elegido con el selector de la página (o el del portal, RC-377); español si no hay.
+  const lang = (await cookies()).get(LANDING_LOCALE_COOKIE)?.value;
+  return <Landing locale={isLandingLocale(lang) ? lang : "es"} />;
 }
