@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Barlow_Condensed } from "next/font/google";
-import { ArrowRight, ArrowUpRight, FileSignature, ScanSearch, ShieldCheck, Waves } from "lucide-react";
-import { Logo } from "@/components/Logo";
+import { ArrowRight, ArrowUpRight, Check, FileSignature, ScanSearch, Waves } from "lucide-react";
+import { Logo, LogoMark } from "@/components/Logo";
 import { LanguageToggle } from "./LanguageToggle";
 import { LANDING_TEXTS, type LandingLocale } from "./textos";
 
@@ -11,6 +11,8 @@ const display = Barlow_Condensed({ subsets: ["latin"], weight: ["700", "800"], v
 
 const INK = "#171618";
 const BLUE = "#5170ff";
+/** Buzón del equipo para pedir un plan. */
+const CONTACT_EMAIL = "equipo@lowtidesec.com";
 
 const STEP_ICONS = [FileSignature, ScanSearch, Waves];
 
@@ -86,20 +88,27 @@ export function Landing({ locale }: { locale: LandingLocale }) {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-white/10 backdrop-saturate-150" style={{ backgroundColor: `${INK}f2` }}>
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-6 px-4 sm:px-8">
-          <Link href="/" aria-label={t.home} className="rounded-md">
-            <Logo />
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-8">
+          <Link href="/" aria-label={t.home} className="shrink-0 rounded-md">
+            {/* En celular solo la marca: con la palabra no caben el selector de idioma y el botón (RC-370). */}
+            <span className="sm:hidden">
+              <LogoMark className="h-7 w-auto" />
+            </span>
+            <span className="hidden sm:inline">
+              <Logo />
+            </span>
           </Link>
           <nav aria-label={t.sections} className="hidden items-center gap-8 text-sm text-white/70 md:flex">
             <a href="#que-hace" className="hover:text-white">{t.navWhat}</a>
             <a href="#como-funciona" className="hover:text-white">{t.navHow}</a>
+            <a href="#planes" className="hover:text-white">{t.navPlans}</a>
             <Link href="/seguridad" className="hover:text-white">{t.navSecurity}</Link>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <LanguageToggle current={locale} label={t.language} />
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold text-white transition-colors hover:brightness-110"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-white transition-colors hover:brightness-110 sm:px-5"
               style={{ backgroundColor: BLUE }}
             >
               {t.signIn}
@@ -207,23 +216,48 @@ export function Landing({ locale }: { locale: LandingLocale }) {
           </div>
         </section>
 
-        {/* Cierre. */}
-        <section aria-labelledby="cierre-titulo" className="px-4 py-28 sm:px-8">
-          <div className="mx-auto flex max-w-7xl flex-col items-start gap-10 lg:flex-row lg:items-end lg:justify-between">
-            <h2 id="cierre-titulo" className="max-w-3xl font-[family-name:var(--font-display)] text-5xl font-extrabold uppercase leading-[0.9] sm:text-7xl">
-              {t.closingTitle}
-              <span className="block" style={{ color: BLUE }}>{t.closingAccent}</span>
-            </h2>
-            <div className="flex flex-col items-start gap-4">
-              <Link href="/login" className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:brightness-110" style={{ backgroundColor: BLUE }}>
-                {t.signIn}
-                <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
-              <p className="flex items-center gap-2 text-xs text-white/50">
-                <ShieldCheck aria-hidden="true" className="h-4 w-4" />
-                {t.invite}
-              </p>
+        {/* Planes (RC-370): los tres de la tabla plans del backend (semilla 001), con sus límites. */}
+        <section id="planes" aria-labelledby="planes-titulo" className="scroll-mt-16 border-t border-white/10 px-4 py-24 sm:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-12 max-w-2xl">
+              <h2 id="planes-titulo" className="font-[family-name:var(--font-display)] text-5xl font-extrabold uppercase leading-none sm:text-6xl">
+                {t.plansTitle}
+              </h2>
+              <p className="mt-5 text-white/65">{t.plansBody}</p>
             </div>
+            <ul className="grid gap-4 lg:grid-cols-3">
+              {t.plans.map((plan, i) => (
+                <li
+                  key={plan.name}
+                  className={`flex flex-col rounded-2xl p-7 ${i === 1 ? "bg-white text-black" : "bg-white/[0.04] ring-1 ring-white/10"}`}
+                >
+                  <h3 className="font-[family-name:var(--font-display)] text-3xl font-extrabold uppercase">{plan.name}</h3>
+                  <p className="mt-4 flex items-baseline gap-2">
+                    <span className="text-4xl font-bold tabular-nums">{plan.price}</span>
+                    <span className={`text-sm ${i === 1 ? "text-black/60" : "text-white/55"}`}>{t.perMonth}</span>
+                  </p>
+                  <ul className={`mt-6 flex-1 space-y-2.5 text-sm ${i === 1 ? "text-black/75" : "text-white/70"}`}>
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex gap-2.5">
+                        <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" style={{ color: BLUE }} />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${t.contactSubject} ${plan.name}`)}`}
+                    className={`mt-8 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors ${
+                      i === 1 ? "text-white hover:bg-black" : "text-white ring-1 ring-white/25 hover:bg-white/10"
+                    }`}
+                    style={i === 1 ? { backgroundColor: INK } : undefined}
+                  >
+                    {t.contact} {plan.name}
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-xs text-white/45">{t.plansNote}</p>
           </div>
         </section>
       </main>
