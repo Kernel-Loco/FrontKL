@@ -26,7 +26,7 @@ export default function AsvsPage() {
   const sinRequisitos = capitulos.filter((c) => !conRequisitos.some((con) => con.id === c.id));
 
   return (
-    <div className="lt-dark min-h-dvh bg-lt-bg text-lt-text">
+    <div lang="es" className="lt-dark min-h-dvh bg-lt-bg text-lt-text">
       <header className="border-b border-lt-border">
         <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-4 md:px-8">
           <Link href="/" aria-label="LowTide, ir al portal" className="rounded-sm">
@@ -73,7 +73,7 @@ export default function AsvsPage() {
               {capitulo.lista.map((requisito) => (
                 <li key={requisito.id} className="px-4 py-4 sm:px-5">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                    <span className="font-mono text-xs font-semibold text-lt-muted">{requisito.id}</span>
+                    <span className="tabular-nums text-xs font-semibold text-lt-muted">{requisito.id}</span>
                     <Badge tone={ESTADOS[requisito.estado].tono} dot>
                       {ESTADOS[requisito.estado].etiqueta}
                     </Badge>

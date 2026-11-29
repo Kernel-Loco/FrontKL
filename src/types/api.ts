@@ -114,10 +114,60 @@ export interface DomainFinding {
   caracteristicas: Caracteristicas;
   detected_at: string;
   last_scan_id: string | null;
+  /** Último cambio de estado (triage, RC-133). null si nadie lo ha marcado. Una API anterior no lo trae. */
+  triage?: FindingTriage | null;
 }
 
 export interface DomainFindings extends ListResponse<DomainFinding> {
   domain: string;
+}
+
+// ---------------------------------------------------------------- triage y remediación (#80, RC-133 y RC-172)
+
+export type TriageAction = "finding.resolved" | "finding.false_positive" | "finding.accepted_risk" | "finding.reopened";
+export type ResolvedReason = "fixed" | "secret_rotated";
+
+export interface FindingTriage {
+  action: TriageAction;
+  at: string;
+  /** Correo de quien lo marcó. null si fue el sistema o personal de la plataforma. */
+  by: string | null;
+  reason: ResolvedReason | null;
+  /** AAAA-MM-DD, solo con riesgo aceptado: ese día vuelve al plan de acción. */
+  review_date: string | null;
+  note: string | null;
+}
+
+/** Filtro `?estado=` de GET /domains/{fqdn}/findings. */
+export type FindingStatusFilter = FindingStatus | "all";
+
+export interface TriageRequest {
+  status: FindingStatus;
+  reason?: ResolvedReason;
+  review_date?: string;
+  note?: string;
+}
+
+export interface TriageResult {
+  id: string;
+  status: FindingStatus;
+  previous_status: FindingStatus;
+  reason: ResolvedReason | null;
+  review_date: string | null;
+  score_recalculated: boolean;
+}
+
+/** GET /domains/{fqdn}/remediation. */
+export interface DomainRemediation {
+  domain: string;
+  total: number;
+  by_status: Record<FindingStatus, number>;
+  closed: number;
+  /** Resueltos entre los que no son falso positivo, en %. null sin hallazgos. */
+  closed_pct: number | null;
+  /** Promedio de días de la detección a la resolución. null sin resueltos. */
+  mean_time_to_remediate_days: number | null;
+  remediated_count: number;
 }
 
 // ---------------------------------------------------------------- score (score.json, historico.json)
@@ -140,6 +190,8 @@ interface ScoreBase {
   rule_set_version: number;
   reason: ScoreReason;
   partial_coverage: boolean;
+  /** Fuentes que la empresa tenía apagadas en el escaneo de este score (RC-235). Explican partial_coverage. */
+  disabled_sources?: string[];
   computed_at: string;
 }
 
@@ -185,9 +237,15 @@ export interface Kri {
  * Por qué el escaneo del score no revisó un código (RC-229). source_failed: la fuente no respondió. source_not_run: no
  * corrió en ese escaneo (apagada o aún no existía). no_api_key: Shodan sin la API de host o HIBP sin la llave de la
  * plataforma (RC-54). source_partial: la fuente respondió pero no pudo revisarlo. partially_checked: la fuente revisó
- * solo una parte de lo suyo (sources_partial).
+ * solo una parte de lo suyo (sources_partial). source_disabled_by_org: la empresa apagó la fuente en Fuentes (RC-235).
  */
-export type CoverageGapReason = "source_failed" | "source_not_run" | "no_api_key" | "source_partial" | "partially_checked";
+export type CoverageGapReason =
+  | "source_failed"
+  | "source_not_run"
+  | "source_disabled_by_org"
+  | "no_api_key"
+  | "source_partial"
+  | "partially_checked";
 
 /** Un código de regla que el escaneo del score no revisó, con su fuente (null si no se sabe) y su motivo. */
 export interface CoverageGap {
@@ -280,28 +338,59 @@ export interface ScoreComparison extends ListResponse<ComparisonItem> {
 
 // ---------------------------------------------------------------- plan de acción y simulador (#42, #70)
 
-export interface PlanAction {
+/** Cómo agrupa el plan: por regla (lo de siempre) o por activo, una acción por activo (dominio, subdominio, IP,
+ * servicio u otro, RC-263). Por activo es solo para analista y admin, como Hallazgos. */
+export type PlanGrouping = "regla" | "activo";
+
+interface PlanActionBase {
   id: string;
+  category: Category;
+  finding_ids: string[];
+  finding_count: number;
+  /** Resolviéndola sola. */
+  score_after: number;
+  score_reduction: number;
+  /** Resolviéndola después de todas las de arriba (RC-263). La última deja el score de resolver todo. */
+  score_after_acumulado: number;
+  score_reduction_acumulado: number;
+}
+
+export interface PlanAction extends PlanActionBase {
+  rule_code: string;
+  recommendation: string;
+}
+
+export interface PlanAssetRecommendation {
   rule_code: string;
   category: Category;
   recommendation: string;
-  finding_ids: string[];
-  finding_count: number;
-  score_after: number;
-  score_reduction: number;
 }
 
-/** `GET /api/v1/domains/{fqdn}/action-plan` */
-export interface ActionPlan {
+/** Con `agrupar=activo`: `id` es el del activo y junta los hallazgos de todas sus reglas. */
+export interface PlanAssetAction extends PlanActionBase {
+  asset_id: string;
+  /** El backend también tiene perfiles (cirdan/recolectores/contrato.py), que el inventario de activos no lista. */
+  asset_type: AssetType | "profile";
+  asset_value: string;
+  recommendations: PlanAssetRecommendation[];
+  rule_codes: string[];
+  categories: Category[];
+}
+
+interface ActionPlanBase {
   domain: string;
   score_before: number;
   band_before: Band;
   category_scores_before: Record<Category, number>;
   method: ScoreMethod;
   partial_coverage: boolean;
-  actions: PlanAction[];
   total: number;
 }
+
+/** `GET /api/v1/domains/{fqdn}/action-plan?agrupar=regla|activo` */
+export type ActionPlan =
+  | (ActionPlanBase & { grouping: "regla"; actions: PlanAction[] })
+  | (ActionPlanBase & { grouping: "activo"; actions: PlanAssetAction[] });
 
 /** `POST /api/v1/domains/{fqdn}/action-plan/simulate` */
 export interface ActionPlanSimulation {
@@ -727,4 +816,20 @@ export interface PasswordChangeRequest {
 export interface PasswordChangeResponse {
   /** Passkeys que la API borró al cambiar la contraseña (RC-331): se registraron con la anterior. */
   passkeys_removed: number;
+}
+
+// ---------------------------------------------------------------- fuentes por cliente (RC-235)
+
+/** Una fuente de `GET /api/v1/sources`. La empresa solo apaga: corre si está encendida en la plataforma y aquí. */
+export interface SourceSetting {
+  code: string;
+  kind: "osint" | "intel";
+  global_enabled: boolean;
+  /** false: la empresa la apagó. true: la volvió a encender. null: nunca la cambió y sigue lo de la plataforma. */
+  org_enabled: boolean | null;
+  effective_enabled: boolean;
+  can_change: boolean;
+  changed_at: string | null;
+  changed_by: string | null;
+  changed_by_platform: boolean;
 }
