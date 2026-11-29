@@ -9,7 +9,7 @@ export function GET(request: NextRequest) {
   const volver = request.nextUrl.searchParams.get("volver") ?? "/";
   // Solo rutas del mismo sitio: nada de //otro-sitio, direcciones completas ni tabuladores o saltos de línea (RC-99).
   const destino = destinoVolver(volver, request.url);
-  const response = NextResponse.redirect(new URL(destino, request.url), 303);
+  const response = NextResponse.redirect(destino, 303);
   if (isLocale(lang)) {
     response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   }
