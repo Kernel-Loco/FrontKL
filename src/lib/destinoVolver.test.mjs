@@ -32,11 +32,11 @@ test("ubicacionRelativa nunca da una dirección absoluta ni un // y sirve con la
   const base = "https://0.0.0.0:3000/idioma?lang=en";
   assert.equal(ubicacionRelativa("/", base), "/");
   assert.equal(ubicacionRelativa("/dashboard?x=1#a", base), "/dashboard?x=1#a");
-  for (const v of ["//evil.example", "/\evil.example", "https://evil.example/", "/\t/evil.example", "/.//evil.example",
+  for (const v of ["//evil.example", "/\\evil.example", "\\\\evil.example", "/\\/evil.example", "https://evil.example/", "/\t/evil.example", "/.//evil.example",
     "/..//evil.example", "/%2e//evil.example", "/x/..//evil.example", "/.\t//evil.example", "/a/../\t/evil.example",
     "///evil.example", "/%5cevil.example", "/@evil.example", "/;//evil.example", "/\u0000//evil.example", ""]) {
     const r = ubicacionRelativa(v, base);
     assert.ok(r.startsWith("/") && !r.startsWith("//") && !r.includes("0.0.0.0"), JSON.stringify(v) + " -> " + r);
-    assert.ok(!/^\/[\/]/.test(r), JSON.stringify(v) + " -> " + r);
+    assert.ok(!/^\/[\\/]/.test(r), JSON.stringify(v) + " -> " + r);
   }
 });
