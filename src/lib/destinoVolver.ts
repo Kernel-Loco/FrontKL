@@ -13,3 +13,12 @@ export function destinoVolver(volver: string, base: string): URL {
     return raiz;
   }
 }
+
+// Location relativo para el 303 de /idioma (RC-99). En la imagen del despliegue (HOSTNAME=0.0.0.0) request.url es
+// https://0.0.0.0:3000/..., y una URL absoluta armada con él manda al navegador a una dirección a la que no llega.
+// Se toma solo ruta, consulta y fragmento de la URL ya validada. Un pathname que empiece con '//' (por ejemplo el de
+// '/.//otro-sitio') en un Location se leería como otro host, así que se reduce a una sola '/'.
+export function ubicacionRelativa(volver: string, base: string): string {
+  const url = destinoVolver(volver, base);
+  return url.pathname.replace(/^\/+/, "/") + url.search + url.hash;
+}
