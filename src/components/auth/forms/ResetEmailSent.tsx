@@ -39,6 +39,7 @@ export function ResetEmailSent() {
       </p>
       <Notice>{data.detail}</Notice>
       <p className="text-sm text-slate-600">{tx("Abre el enlace en este mismo navegador. Si pides otro, el anterior deja de servir.")}</p>
+      <p className="text-sm text-slate-600">{tx("¿No te llega el correo? Tu dominio puede no recibir correo. Escribe a equipo@lowtidesec.com desde un medio que el equipo reconozca y te da una contraseña temporal.")}</p>
       <div className="space-y-3 text-center text-sm">
         <Link href="/forgot-password" className="block font-semibold text-lt-primary hover:underline">
           {tx("Pedir otro enlace")}</Link>
