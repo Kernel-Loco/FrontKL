@@ -6,8 +6,9 @@ import { Menu } from "lucide-react";
 import type { User } from "@/types";
 import { IdleTimeout } from "../IdleTimeout";
 import { Logo } from "../Logo";
-import { MOBILE_NAV_ID, Sidebar, type NavBadges } from "../Sidebar";
+import { DESKTOP_NAV_ID, MOBILE_NAV_ID, Sidebar, type NavBadges } from "../Sidebar";
 import { ThemeToggle, type ThemeMode } from "../ThemeToggle";
+import { tx } from "@/i18n/tx";
 
 interface DashboardShellProps {
   /** null: la API no respondió al validar la sesión (#108, RC-225). El menú sigue, sin datos de la cuenta. */
@@ -22,7 +23,8 @@ const DEMO_ORGANIZATIONS = new Set(["Acme Demo", "Beta Corp"]);
 const DBIP_URL = "https://db-ip.com";
 const CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/";
 const FOOTER_LINK = "underline underline-offset-2 hover:text-lt-text";
-const NEW_TAB = <span lang="es" className="sr-only"> (se abre en una pestaña nueva)</span>;
+// Se arma en cada render: fuera de una función, tx() correría una sola vez y el servidor y el navegador dirían cosas distintas.
+const NewTab = () => <span className="sr-only"> {tx("(se abre en una pestaña nueva)")}</span>;
 
 function subscribeToTheme(onChange: () => void) {
   window.addEventListener("storage", onChange);
@@ -41,10 +43,42 @@ function getServerThemeSnapshot(): ThemeMode {
   return "dark";
 }
 
+// Menú lateral oculto en escritorio (RC-369). Se recuerda en este navegador; si el almacenamiento falla, se muestra.
+const SIDEBAR_KEY = "lowtide-sidebar";
+
+function subscribeToSidebar(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener("lowtide-sidebar-change", onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("lowtide-sidebar-change", onChange);
+  };
+}
+
+function getSidebarSnapshot(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_KEY) === "hidden";
+  } catch {
+    return false;
+  }
+}
+
+function setSidebarHidden(hidden: boolean) {
+  try {
+    if (hidden) window.localStorage.setItem(SIDEBAR_KEY, "hidden");
+    else window.localStorage.removeItem(SIDEBAR_KEY);
+  } catch {
+    // Sin almacenamiento el menú solo vuelve a mostrarse al recargar.
+  }
+  window.dispatchEvent(new Event("lowtide-sidebar-change"));
+}
+
 export function DashboardShell({ user, badges, children }: DashboardShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const sidebarHidden = useSyncExternalStore(subscribeToSidebar, getSidebarSnapshot, () => false);
+  const hideSidebar = useCallback(() => setSidebarHidden(true), []);
 
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
@@ -58,15 +92,27 @@ export function DashboardShell({ user, badges, children }: DashboardShellProps) 
         href="#contenido"
         className="sr-only z-50 rounded-md bg-lt-surface px-4 py-2 text-sm font-semibold text-lt-text focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
-        Saltar al contenido
-      </a>
-      <Sidebar user={user} badges={badges} theme={theme} onThemeToggle={toggleTheme} mobileOpen={menuOpen} onMobileClose={closeMenu} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-lt-border bg-lt-bg/95 px-4 backdrop-blur md:hidden">
+        {tx("Saltar al contenido")}</a>
+      <Sidebar user={user} badges={badges} theme={theme} onThemeToggle={toggleTheme} mobileOpen={menuOpen} onMobileClose={closeMenu} collapsed={sidebarHidden} onCollapse={hideSidebar} />
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {sidebarHidden && (
+          <button
+            type="button"
+            onClick={() => setSidebarHidden(false)}
+            aria-label={tx("Mostrar menú")}
+            aria-controls={DESKTOP_NAV_ID}
+            aria-expanded={false}
+            title={tx("Mostrar menú")}
+            className="absolute left-3 top-3 z-30 hidden rounded-md p-1.5 text-lt-faint hover:text-lt-text md:block"
+          >
+            <Menu aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.5} />
+          </button>
+        )}
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-lt-border bg-lt-bg px-4 md:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            aria-label="Abrir menú"
+            aria-label={tx("Abrir menú")}
             aria-expanded={menuOpen}
             aria-controls={MOBILE_NAV_ID}
             className="rounded-md p-2 text-lt-muted hover:bg-lt-raised hover:text-lt-text"
@@ -81,28 +127,34 @@ export function DashboardShell({ user, badges, children }: DashboardShellProps) 
         </header>
         <main id="contenido" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-10 md:py-10">
           {user && DEMO_ORGANIZATIONS.has(user.organization_name) && (
-            <div role="status" className="mb-6 border-l-2 border-lt-amber bg-lt-amber/5 px-4 py-3">
-              <p className="text-sm font-semibold text-lt-amber">Datos de demostración</p>
-              <p className="mt-0.5 text-xs text-lt-muted">Esta empresa usa información de prueba.</p>
-            </div>
+            <p role="status" className="mb-6 flex items-center gap-2 text-sm text-lt-muted">
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f4d06f]" />
+              <span>
+                <span className="font-medium text-lt-text">{tx("Datos de demostración.")}</span> {" "}{tx("Esta empresa usa información de prueba.")}</span>
+            </p>
           )}
           {children}
         </main>
         <footer className="mx-auto w-full max-w-7xl px-4 pb-6 text-xs text-lt-muted md:px-10">
           <Link href="/seguridad" className={FOOTER_LINK}>
-            Seguridad
-          </Link>
+            {tx("Seguridad")}</Link>
+          {" · "}
+          <Link href="/privacidad" className={FOOTER_LINK}>
+            {tx("Aviso de privacidad")}</Link>
+          {" · "}
+          <Link href="/terminos" className={FOOTER_LINK}>
+            {tx("Términos de uso")}</Link>
           {" · "}
           <a href={DBIP_URL} lang="en" target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
-            IP Geolocation by DB-IP{NEW_TAB}
+            {tx("IP Geolocation by DB-IP")}<NewTab />
           </a>
           {" · "}
           <a href={CC_BY_URL} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
-            CC BY 4.0{NEW_TAB}
+            {tx("CC BY 4.0")}<NewTab />
           </a>
         </footer>
       </div>
-      {user && <IdleTimeout limits={user.session_limits} />}
+      {user && <IdleTimeout limits={user.session_limits} userId={user.id} />}
     </div>
   );
 }

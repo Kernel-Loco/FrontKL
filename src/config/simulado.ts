@@ -1,3 +1,4 @@
+import { tx } from "@/i18n/tx";
 // Funciones de src/services que todavía no llaman a la API: esperan con `mockDelay` y devuelven
 // un resultado inventado, sin guardar nada (#190, RC-308).
 //
@@ -28,9 +29,6 @@ export const FUNCIONES_SIMULADAS: readonly FuncionDeServicio[] = [
   "createIntegration",
   "setIntegrationEnabled",
   "getAuditLog",
-  // Alta de dominio y verificación TXT (domainService.ts)
-  "registerDomain",
-  "verifyTxt",
   // Políticas de alerta (settingsService.ts)
   "getSettings",
   "getAlertPolicies",
@@ -52,5 +50,5 @@ export function esSimulada(...funciones: FuncionDeServicio[]): boolean {
 
 /** Mensaje de éxito de una función: si sigue simulada, empieza con «Simulado». */
 export function mensajeDeExito(funcion: FuncionDeServicio, texto: string): string {
-  return esSimulada(funcion) ? `Simulado. ${texto}` : texto;
+  return esSimulada(funcion) ? tx("Simulado. {0}", texto) : texto;
 }

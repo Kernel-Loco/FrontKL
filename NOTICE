@@ -1,0 +1,44 @@
+LowTide · Frontend (FrontKL)
+Copyright 2026 Kernel Loco (Ernesto De Luna Quintero, Emilio Salcedo,
+Germán Mounier Zalenski e Israel Booz Rodriguez Zavala)
+
+Este producto se distribuye bajo la Licencia Apache 2.0 (ver LICENSE).
+
+Componentes de terceros
+-----------------------
+
+El portal usa estas dependencias, cada una bajo su propia licencia, que
+viene con el paquete en node_modules/<paquete>/LICENSE:
+
+  next 16.4.6                  MIT    https://nextjs.org
+  react 19.3.1                 MIT    https://react.dev
+  react-dom 19.3.1             MIT    https://react.dev
+  react-hook-form 7.92.0       MIT    https://react-hook-form.com
+  @hookform/resolvers 7.0.6    MIT    https://react-hook-form.com
+  zod 4.6.7                    MIT    https://zod.dev
+  altcha 3.6.0                 MIT    https://altcha.org
+  @simplewebauthn/browser 14.0.0  MIT https://simplewebauthn.dev
+  lucide-react 1.72.0          ISC    https://lucide.dev
+    Los íconos del portal son de Lucide (ISC), que incluye íconos de
+    Feather (MIT), de Cole Bemis.
+
+Fuentes
+-------
+
+Inter, de Rasmus Andersson, y Barlow Condensed, de Jeremy Tribby, bajo la
+SIL Open Font License 1.1 (https://openfontlicense.org). Las sirve
+next/font desde Google Fonts al compilar.
+
+Datos de terceros
+-----------------
+
+El pie del portal atribuye "IP Geolocation by DB-IP" (https://db-ip.com),
+bajo la licencia Creative Commons Attribution 4.0 International
+(CC BY 4.0), porque el backend (BackKL) usa esa base para la ubicación de
+las IP. Las demás atribuciones de datos están en el NOTICE de BackKL.
+
+Medios
+------
+
+public/auth/oceano.mp4: video de fondo de la pantalla de acceso. Origen y
+licencia por confirmar por el equipo antes de publicar.

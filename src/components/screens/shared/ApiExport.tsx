@@ -6,6 +6,7 @@ import { ActionButton } from "@/components/ui/ActionButton";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { getErrorMessage } from "@/services/errors";
 import type { ExportFormat } from "@/services/exportService";
+import { tx } from "@/i18n/tx";
 
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -27,6 +28,7 @@ export function ApiExport({
   disabled = false,
   label,
   variant = "secondary",
+  formats = ["csv", "json"],
 }: {
   /** Sin extensión: se le agrega .csv o .json. */
   filename: string;
@@ -35,6 +37,8 @@ export function ApiExport({
   /** Nombre accesible del grupo, p. ej. "Exportar hallazgos". */
   label: string;
   variant?: "secondary" | "ghost";
+  /** Qué botones muestra. El inventario de activos solo exporta CSV (RC-231). */
+  formats?: readonly ExportFormat[];
 }) {
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,10 +66,10 @@ export function ApiExport({
   return (
     <div className="flex flex-col items-end gap-2">
       <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
-        {(["csv", "json"] as const).map((format) => (
+        {formats.map((format) => (
           <ActionButton key={format} variant={variant} size="sm" disabled={disabled || exporting !== null}
-            loading={exporting === format} onClick={() => run(format)} title={`Exportar ${format.toUpperCase()}`}
-            aria-label={`${label} en ${format.toUpperCase()}`}>
+            loading={exporting === format} onClick={() => run(format)} title={tx("Exportar {0}", format.toUpperCase())}
+            aria-label={tx("{0} en {1}", label, format.toUpperCase())}>
             {format === "csv"
               ? <FileSpreadsheet aria-hidden="true" className="h-4 w-4" />
               : <Braces aria-hidden="true" className="h-4 w-4" />}
