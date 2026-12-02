@@ -9,7 +9,7 @@ import { Field, INPUT, SELECT } from "@/components/ui/Field";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { Modal } from "@/components/ui/Modal";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/config/permissions";
-import { esSimulada } from "@/config/simulado";
+import { esSimulada, llevaEtiqueta } from "@/config/simulado";
 import { formatDateTime } from "@/lib/format";
 import { MOTIVO_MAXIMO, MOTIVO_MINIMO, motivoValido } from "@/lib/usuarios";
 import { getErrorMessage } from "@/services/errors";
@@ -58,9 +58,11 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
       setInviteOpen(false);
       setMessage({
         tone: "success",
-        text: esSimulada("inviteUser")
+        text: llevaEtiqueta("inviteUser")
           ? tx("Simulado. {0} quedó en la lista, sin correo de invitación.", email)
-          : tx("Enviamos la invitación a {0}. Deberá activar MFA al entrar.", email),
+          : esSimulada("inviteUser")
+            ? tx("{0} quedó en la lista como invitado.", email)
+            : tx("Enviamos la invitación a {0}. Deberá activar MFA al entrar.", email),
       });
     } catch (error) {
       setInviteError(getErrorMessage(error));
@@ -217,7 +219,9 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
         open={inviteOpen}
         onClose={() => { if (!inviting) setInviteOpen(false); }}
         title={tx("Invitar usuario")}
-        description={esSimulada("inviteUser") ? tx("Simulado: todavía no se envía ningún correo.") : tx("Recibirá un correo para crear su contraseña y activar MFA.")}
+        description={llevaEtiqueta("inviteUser") ? tx("Simulado: todavía no se envía ningún correo.")
+          : esSimulada("inviteUser") ? tx("Elige el rol con el que entrará. Deberá activar MFA al entrar.")
+            : tx("Recibirá un correo para crear su contraseña y activar MFA.")}
       >
         <form onSubmit={onInvite} noValidate className="space-y-4">
           <Field label={tx("Nombre completo")} htmlFor="invite-name">

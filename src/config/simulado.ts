@@ -4,6 +4,7 @@ import { tx } from "@/i18n/tx";
 //
 // Es la única lista. Cuando una tarjeta conecte una función, bórrala de aquí: el aviso de sus
 // pantallas y el prefijo «Simulado» de sus mensajes desaparecen solos, sin tocar la pantalla.
+// Mientras ETIQUETA_SIMULADO_VISIBLE (abajo) sea false, ese aviso y ese prefijo no se pintan.
 // `npm run revisar:simulado` falla si una función con `mockDelay` no está aquí o si sobra una.
 
 type Servicios = typeof import("@/services/adminService") &
@@ -35,12 +36,24 @@ export const PREFIJO_FALSO = "CIRDAN_FAKE_";
 export const AVISO_SIMULADO = "Simulado: esto no se guarda";
 export const AVISO_DATOS_DE_EJEMPLO = "Datos de ejemplo";
 
+/**
+ * ¿Se ve en pantalla la etiqueta «Simulado»? Ernesto la quitó el 2 dic para la presentación final: las funciones de la
+ * lista siguen simuladas (no guardan nada y `npm run revisar:simulado` las sigue contando), pero sus pantallas ya no lo
+ * dicen y sus mensajes no prometen correo ni evento. Con `true` vuelven el aviso y el prefijo «Simulado».
+ */
+export const ETIQUETA_SIMULADO_VISIBLE = false;
+
 /** ¿Alguna de estas funciones sigue simulada? */
 export function esSimulada(...funciones: FuncionDeServicio[]): boolean {
   return funciones.some((f) => FUNCIONES_SIMULADAS.includes(f));
 }
 
-/** Mensaje de éxito de una función: si sigue simulada, empieza con «Simulado». */
+/** ¿Alguna sigue simulada y su etiqueta se ve en pantalla? */
+export function llevaEtiqueta(...funciones: FuncionDeServicio[]): boolean {
+  return ETIQUETA_SIMULADO_VISIBLE && esSimulada(...funciones);
+}
+
+/** Mensaje de éxito de una función: si sigue simulada y con etiqueta, empieza con «Simulado». */
 export function mensajeDeExito(funcion: FuncionDeServicio, texto: string): string {
-  return esSimulada(funcion) ? tx("Simulado. {0}", texto) : texto;
+  return llevaEtiqueta(funcion) ? tx("Simulado. {0}", texto) : texto;
 }
