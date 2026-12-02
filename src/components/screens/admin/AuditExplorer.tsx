@@ -21,9 +21,10 @@ const BROKEN_REASONS: Record<string, string> = {
   row_hash: "su contenido cambió",
 };
 
-type Props = { entries: AuditEntry[]; total?: number; offset?: number; page?: number };
+/** `lastPage`: la última página que acepta la ruta; después de ella no hay enlace a 'Más viejos'. */
+type Props = { entries: AuditEntry[]; total?: number; offset?: number; page?: number; lastPage?: number };
 
-export function AuditExplorer({ entries, total = entries.length, offset = 0, page = 1 }: Props) {
+export function AuditExplorer({ entries, total = entries.length, offset = 0, page = 1, lastPage = Infinity }: Props) {
   const searchId = useId();
   const actorId = useId();
   const integrityId = useId();
@@ -58,7 +59,7 @@ export function AuditExplorer({ entries, total = entries.length, offset = 0, pag
   const first = entries.length ? offset + 1 : 0;
   const last = offset + entries.length;
   const hasPrev = page > 1;
-  const hasNext = last < total;
+  const hasNext = last < total && page < lastPage;
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
