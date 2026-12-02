@@ -51,7 +51,7 @@ Estas cuentas son solo para desarrollo y pruebas. Su contraseña y su MFA son p�
 |---|---|---|
 | `jordan.tate@acme-demo.mx` | Analista | Dashboard, Dominios y autorización (solo la lista), Detalle de dominio, Hallazgos, Reportes e histórico y Plan de acción |
 | `maya.reed@acme-demo.mx` | Gerente | Dashboard, Dominios, Detalle de dominio, Reportes e histórico y Plan de acción, solo lectura. No entra a Hallazgos |
-| `alex.morgan@acme-demo.mx` | Administrador | Dashboard, Dominios con el registro de dominios y la verificación del TXT, Hallazgos, Reportes e histórico, Plan de acción, Políticas de alerta y la sección Administración (Resumen, Usuarios y roles, Pesos del score, Acceso API, Webhooks y Bitácora). Su menú no trae Detalle de dominio: lo abre con «Ver» desde Dominios |
+| `alex.morgan@acme-demo.mx` | Administrador | Dashboard, Dominios con el registro de dominios y la verificación del TXT, Hallazgos, Reportes e histórico, Plan de acción, Políticas de alerta y la sección Administración (Resumen, Usuarios y roles, Pesos del score, Acceso API, Integraciones y Bitácora). Su menú no trae Detalle de dominio: lo abre con «Ver» desde Dominios |
 
 Contraseña: `Lowtide-Demo-2026`. **Cómo pasar el MFA** (claves para la app autenticadora o el comando que da el código) y qué hacer si algo falla: [guía de cuentas de prueba en BackKL](https://github.com/Kernel-Loco/BackKL/blob/dev/docs/cuentas_de_prueba.md) (`docs/cuentas_de_prueba.md`).
 
@@ -61,7 +61,7 @@ La sesión expira a los 15 min sin actividad (aviso un minuto antes) y a las 8 h
 
 En Detalle de dominio, «Proveedores visibles desde el DNS» muestra los servidores MX y NS guardados en el activo raíz que devuelve `/domains/{fqdn}/assets`. Una lista vacía significa que no se registraron servidores; un tipo ausente significa que no está disponible. Los nombres observados no confirman quién presta el servicio y pueden estar desactualizados, especialmente si no se consultó DNS en el último escaneo.
 
-En Bitácora, los registros siguen siendo de ejemplo y «Verificar integridad» permanece deshabilitado: no se ha conectado una consulta ni una verificación real de la cadena. Los eventos de tipo `platform` representan acciones del superadmin de LowTide.
+En Bitácora, los registros vienen de `GET /audit-log`, 500 por página con «Más nuevos» y «Más viejos» (la búsqueda y el filtro revisan la página que se ve), y «Verificar integridad» llama a `GET /audit-log/verify`. Los eventos de tipo `platform` son acciones del superadmin de LowTide y los de tipo `operator`, del operador de un integrador. Una cuenta `operator` entra por la API: si inicia sesión en el portal, ve un aviso de que su rol no tiene pantallas y un enlace para cerrar sesión.
 
 El superadmin de la plataforma puede elegir la empresa activa desde el menú. El selector muestra la empresa propia y el estado de cada organización, e impide elegir una suspendida o cancelada. Al cambiar, el portal recarga el dashboard y avisa a las demás pestañas; si no se puede cargar la lista, ofrece reintentar. Los demás usuarios no pueden cambiar de empresa.
 
@@ -76,7 +76,7 @@ El portal se llama **LowTide**: el acceso (login, MFA, registro y recuperación)
 - `src/components/ui/`: piezas del tema oscuro (tarjetas, etiquetas, botones, campos, barras y modal). `tones.ts` tiene los colores de severidades y bandas.
 - `src/components/screens/<sección>/`: las pantallas, que reciben sus datos por props.
 - `src/components/auth/` y `TextInput`, `Button`, `CodeInput`: piezas del acceso claro.
-- `src/services/`: llamadas a la API. `queries.ts` son las lecturas de las páginas (en el servidor, con `src/lib/apiServer.ts`, que reenvía la cookie de sesión). `authService.ts`, `scanService.ts` y `domainService.ts` son acciones desde el navegador. Los demás siguen simulados. Las pantallas solo piden datos a estas funciones, así que conectar la API cambia los servicios y no las pantallas. Cada función indica con un TODO su endpoint de `/api/v1`.
+- `src/services/`: llamadas a la API. `queries.ts` son las lecturas de las páginas (en el servidor, con `src/lib/apiServer.ts`, que reenvía la cookie de sesión). `authService.ts`, `scanService.ts`, `domainService.ts`, `apiKeyService.ts`, `userService.ts` y `adminService.ts` son acciones desde el navegador. Lo que sigue simulado está en una sola lista, `src/config/simulado.ts`. Las pantallas solo piden datos a estas funciones, así que conectar la API cambia los servicios y no las pantallas. Cada función indica con un TODO su endpoint de `/api/v1`.
 - `src/mocks/api/`: datos simulados. `contrato.ts` sale de los JSON del contrato #21 de BackKL (`docs/api_v1/`) más los campos marcados «Propuesto» en `src/types/api.ts`; `provisional.ts` trae lo que aún no está en el contrato.
 - `src/types/api.ts`: tipos de la API v1. «Provisional» = endpoint que todavía no está en el contrato; «Propuesto» = campo nuevo que hay que agregar en BackKL.
 - `src/config/labels.ts`: nombres en español de todos los códigos de la API.

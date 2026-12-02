@@ -7,13 +7,15 @@ import { tx } from "@/i18n/tx";
 interface ModalProps {
   open: boolean;
   onClose: () => void;
+  /** Mientras guarda, Escape y el clic fuera no cierran la ventana (el diálogo y su estado quedan en sincronía). */
+  busy?: boolean;
   title: string;
   description?: string;
   children: React.ReactNode;
 }
 
 /** Ventana modal con el <dialog> nativo: atrapa el foco y se cierra con Escape. */
-export function Modal({ open, onClose, title, description, children }: ModalProps) {
+export function Modal({ open, onClose, busy = false, title, description, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -28,9 +30,18 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      onClose={onClose}
+      // Escape no cierra el <dialog> por su cuenta: la ventana se cierra solo cuando `open` pasa a false.
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onClose();
+      }}
+      onClose={() => {
+        // Si el navegador la cerró igual (Escape repetido) mientras sigue abierta para el estado, se vuelve a mostrar.
+        if (open && busy) ref.current?.showModal();
+        else onClose();
+      }}
       onClick={(event) => {
-        if (event.target === ref.current) onClose();
+        if (event.target === ref.current && !busy) onClose();
       }}
       className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-lt-surface p-0 text-lt-text shadow-lg"
     >

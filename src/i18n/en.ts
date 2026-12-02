@@ -598,7 +598,7 @@ export const EN: Record<string, string> = {
   "La vigencia va de 1 a {0} días.": "Validity ranges from 1 to {0} days.",
   "Lanzar escaneos": "Run scans",
   "Laptop del trabajo": "Work laptop",
-  "Las alertas se envían por las integraciones de Webhooks.": "Alerts are sent through the Webhooks integrations.",
+  "Las alertas se envían por la sección Integraciones.": "Alerts are sent through the Integrations section.",
   "Las consulta LowTide para toda la plataforma. No se apagan por empresa.": "LowTide queries them for the whole platform. They can't be turned off per company.",
   "Las contraseñas no coinciden.": "The passwords don't match.",
   "Las contraseñas nuevas no coinciden.": "The new passwords don't match.",

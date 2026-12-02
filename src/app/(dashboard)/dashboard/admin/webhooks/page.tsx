@@ -19,7 +19,7 @@ export default async function WebhooksPage() {
     <div className="space-y-8">
       <PageHeader title={SECTIONS.webhooks.label} description={tx("A dónde envía LowTide las alertas de tu empresa: Microsoft Teams, webhooks, SIEM o correo.")} />
       <TeamsIntegrationPanel initial={await getTeamsIntegration()} />
-      <AvisoSimulado acciones={["createIntegration", "setIntegrationEnabled"]} datos={["getIntegrations"]} />
+      <AvisoSimulado acciones={["createIntegration", "setIntegrationEnabled"]} datos={["getIntegrations"]} solo={tx("las integraciones por webhook, SIEM y correo de abajo (Teams es real)")} datosDe={tx("la lista de integraciones")} />
       <IntegrationsManager initial={(await getIntegrations()).items} />
     </div>
   );

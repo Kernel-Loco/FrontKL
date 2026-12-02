@@ -41,7 +41,8 @@ export async function getUsers(): Promise<ListResponse<OrgUser>> {
 }
 
 /** Bitácora de la empresa, de la más nueva a la más vieja (solo Admin). La API da hasta 1000 por página. */
-export const getAuditLog = (limit = 500) => apiGet<ListResponse<AuditEntry>>(`/audit-log?limit=${limit}`);
+export const getAuditLog = (limit = 500, offset = 0) =>
+  apiGet<ListResponse<AuditEntry>>(`/audit-log?limit=${limit}${offset > 0 ? `&offset=${offset}` : ""}`);
 
 /** El canal de Teams de la empresa, sin la URL del flujo (solo Admin). */
 export const getTeamsIntegration = () => apiGet<TeamsIntegration>("/integrations/teams");

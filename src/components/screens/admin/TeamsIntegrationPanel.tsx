@@ -15,8 +15,6 @@ import { tx } from "@/i18n/tx";
 
 type Result = { tone: "success" | "error" | "warning"; message: string } | null;
 
-const EMPTY: TeamsIntegration = { configured: false, enabled: false, host: null, last_delivery: null };
-
 export function TeamsIntegrationPanel({ initial }: { initial: TeamsIntegration }) {
   const [teams, setTeams] = useState(initial);
   const [busy, setBusy] = useState<"save" | "test" | "remove" | null>(null);
@@ -38,7 +36,7 @@ export function TeamsIntegrationPanel({ initial }: { initial: TeamsIntegration }
       form.reset();
       setResult({ tone: "success", message: tx("Canal de Teams conectado. Manda una tarjeta de prueba para confirmarlo.") });
     } catch (error) {
-      setResult({ tone: "error", message: getErrorMessage(error, { apiMessageOn403: true }) });
+      setResult({ tone: "error", message: getErrorMessage(error, { apiMessageOn403: true, apiMessageOn503: true }) });
     } finally {
       setBusy(null);
     }
@@ -53,7 +51,7 @@ export function TeamsIntegrationPanel({ initial }: { initial: TeamsIntegration }
         ? { tone: "success", message: tx("Tarjeta de prueba entregada en Teams.") }
         : { tone: "warning", message: tx("Teams no confirmó la tarjeta de prueba ({0}).", test.status ?? test.error ?? tx("sin respuesta")) });
     } catch (error) {
-      setResult({ tone: "error", message: getErrorMessage(error, { apiMessageOn403: true }) });
+      setResult({ tone: "error", message: getErrorMessage(error, { apiMessageOn403: true, apiMessageOn503: true }) });
     } finally {
       setBusy(null);
     }
@@ -64,10 +62,11 @@ export function TeamsIntegrationPanel({ initial }: { initial: TeamsIntegration }
     setResult(null);
     try {
       await removeTeamsIntegration();
-      setTeams(EMPTY);
+      // El back deja la fila con enabled=false y sin la URL: lo mismo que se verá al recargar.
+      setTeams((current) => ({ ...current, enabled: false }));
       setResult({ tone: "success", message: tx("Canal de Teams desconectado. La URL guardada se borró.") });
     } catch (error) {
-      setResult({ tone: "error", message: getErrorMessage(error, { apiMessageOn403: true }) });
+      setResult({ tone: "error", message: getErrorMessage(error, { apiMessageOn403: true, apiMessageOn503: true }) });
     } finally {
       setBusy(null);
       setConfirmRemove(false);
@@ -84,7 +83,7 @@ export function TeamsIntegrationPanel({ initial }: { initial: TeamsIntegration }
         description={tx("Pega la URL del flujo de Workflows del canal. LowTide la guarda cifrada y nunca la vuelve a mostrar.")}
         icon={<Webhook aria-hidden="true" className="h-4 w-4" />}
       >
-        <form onSubmit={onSave} noValidate className="space-y-4">
+        <form method="post" onSubmit={onSave} noValidate className="space-y-4">
           <Field label={tx("URL del flujo (https)")} htmlFor="teams-url">
             <input id="teams-url" name="url" type="url" className={`${INPUT} text-[13px]`} autoComplete="off" spellCheck={false} />
           </Field>
@@ -123,6 +122,9 @@ export function TeamsIntegrationPanel({ initial }: { initial: TeamsIntegration }
           </dl>
         ) : (
           <p className="text-sm text-lt-muted">{tx("Tu empresa todavía no conecta un canal de Teams. Cuando lo conectes, LowTide manda ahí las alertas de hallazgos críticos y de cambios de riesgo.")}</p>
+        )}
+        {teams.configured && !teams.enabled && (
+          <p className="mt-4 text-xs text-lt-muted">{tx("Desconectado: LowTide ya no manda alertas a este canal y la URL guardada se borró. Para volver, pega la URL del flujo.")}</p>
         )}
         {active && (
           <div className="mt-5 flex flex-wrap gap-2">

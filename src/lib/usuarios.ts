@@ -20,12 +20,20 @@ export function toOrgUser(user: ApiOrgUser): OrgUser {
 export const MOTIVO_MINIMO = 3;
 export const MOTIVO_MAXIMO = 300;
 
-/** El motivo como lo guarda la API: sin caracteres de control y con los espacios juntos. */
+/**
+ * El motivo como lo guarda la API (BackKL cirdan/auth/cuentas.py motivo_valido): quita lo que Python no da por
+ * imprimible (control, formato, sin asignar y los separadores que no son el espacio normal) y junta los espacios.
+ */
 export function motivoLimpio(texto: string): string {
-  return texto.replace(/[\x00-\x1f\x7f]/g, " ").split(/\s+/).filter(Boolean).join(" ");
+  return texto.replace(/[\p{C}\p{Zl}\p{Zp}]|(?! )\p{Zs}/gu, "").split(" ").filter(Boolean).join(" ");
+}
+
+/** El largo en caracteres (puntos de código), igual que len() en Python: un emoji cuenta uno. */
+export function largoMotivo(texto: string): number {
+  return [...motivoLimpio(texto)].length;
 }
 
 export function motivoValido(texto: string): boolean {
-  const limpio = motivoLimpio(texto);
-  return limpio.length >= MOTIVO_MINIMO && limpio.length <= MOTIVO_MAXIMO;
+  const largo = largoMotivo(texto);
+  return largo >= MOTIVO_MINIMO && largo <= MOTIVO_MAXIMO;
 }

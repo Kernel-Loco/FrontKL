@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { ActionButton } from "@/components/ui/ActionButton";
+import Link from "next/link";
+import { ActionButton, TEXT_LINK } from "@/components/ui/ActionButton";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { INPUT, SELECT } from "@/components/ui/Field";
@@ -13,7 +14,16 @@ import type { AuditActorType, AuditEntry, AuditVerification } from "@/types";
 import { AuditTable } from "./AuditTable";
 import { tx } from "@/i18n/tx";
 
-export function AuditExplorer({ entries }: { entries: AuditEntry[] }) {
+/** Motivo del primer eslabón roto (BackKL cirdan/bitacora.py verificar) en palabras. */
+const BROKEN_REASONS: Record<string, string> = {
+  chain_seq: "falta un registro o cambió el orden",
+  prev_hash: "no apunta al registro anterior",
+  row_hash: "su contenido cambió",
+};
+
+type Props = { entries: AuditEntry[]; total?: number; offset?: number; page?: number };
+
+export function AuditExplorer({ entries, total = entries.length, offset = 0, page = 1 }: Props) {
   const searchId = useId();
   const actorId = useId();
   const integrityId = useId();
@@ -35,10 +45,20 @@ export function AuditExplorer({ entries }: { entries: AuditEntry[] }) {
     }
   };
 
-  let integrityText = tx("Cada registro va encadenado con el hash del anterior. Verifica que nadie cambió ni borró ninguno.");
+  let integrityText = tx("Cada registro va encadenado con el hash del anterior. Verifica que nadie cambió ni borró registros intermedios. Si borran los más recientes, compara el último número de la cadena.");
   if (verifyError) integrityText = verifyError;
-  else if (verification?.status === "intact") integrityText = tx("Íntegra: {0} registros revisados el {1}.", verification.checked, formatDateTime(verification.verified_at));
-  else if (verification?.first_broken) integrityText = tx("Cadena rota en el registro {0}: {1}.", verification.first_broken.chain_seq, verification.first_broken.reason);
+  else if (verification?.status === "intact") {
+    integrityText = verification.last_chain_seq !== null
+      ? tx("Íntegra: {0} registros revisados el {1}. Último número de la cadena: {2}.", verification.checked, formatDateTime(verification.verified_at), verification.last_chain_seq)
+      : tx("Íntegra: {0} registros revisados el {1}.", verification.checked, formatDateTime(verification.verified_at));
+  } else if (verification?.first_broken) {
+    const { chain_seq, reason } = verification.first_broken;
+    integrityText = tx("Cadena rota en el registro número {0} de la cadena: {1}.", chain_seq, BROKEN_REASONS[reason] ? tx(BROKEN_REASONS[reason]) : reason);
+  }
+  const first = entries.length ? offset + 1 : 0;
+  const last = offset + entries.length;
+  const hasPrev = page > 1;
+  const hasNext = last < total;
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -75,7 +95,18 @@ export function AuditExplorer({ entries }: { entries: AuditEntry[] }) {
           </select>
         </div>
       </div>
-      {visible.length === 0 ? <EmptyState title={tx("Ningún registro coincide")} /> : <AuditTable entries={visible} />}
+      {total > entries.length && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-lt-border px-5 py-3 text-xs text-lt-muted">
+          <p role="status">{tx("Registros {0} a {1} de {2}. La búsqueda y el filtro revisan solo esta página.", first, last, total)}</p>
+          <div className="flex gap-4">
+            {hasPrev && <Link href={`?pagina=${page - 1}`} className={TEXT_LINK}>{tx("Más nuevos")}</Link>}
+            {hasNext && <Link href={`?pagina=${page + 1}`} className={TEXT_LINK}>{tx("Más viejos")}</Link>}
+          </div>
+        </div>
+      )}
+      {visible.length === 0
+        ? <EmptyState title={total > entries.length ? tx("Ningún registro de esta página coincide") : tx("Ningún registro coincide")} />
+        : <AuditTable entries={visible} />}
       <p className="border-t border-lt-border px-5 py-3 text-xs text-lt-faint">
         {tx("La bitácora está diseñada para admitir solo inserciones y encadenar cada registro con el anterior mediante hashes.")}</p>
     </Card>

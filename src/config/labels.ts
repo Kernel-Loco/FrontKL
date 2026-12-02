@@ -214,6 +214,7 @@ export const AUDIT_ACTOR_LABELS: Record<AuditActorType, string> = localized({
   system: "Sistema",
   api_key: "Llave de API",
   platform: "Superadmin de LowTide",
+  operator: "Operador del integrador",
 });
 
 /** Acciones de la bitácora (audit_log.action). Las que no estén aquí se muestran con su código. */
@@ -226,6 +227,10 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = localized({
   "report.downloaded": "Descargó un reporte",
   "user.invited": "Invitó a un usuario",
   "user.role_changed": "Cambió el rol de un usuario",
+  "user.deactivated": "Dio de baja a un usuario",
+  "user.reactivated": "Reactivó a un usuario",
+  "integration.teams_set": "Conectó el canal de Teams",
+  "integration.teams_removed": "Desconectó el canal de Teams",
   "api_key.created": "Creó una llave de API",
   "api_key.revoked": "Revocó una llave de API",
   "chain.verified": "Verificó la integridad de la bitácora",

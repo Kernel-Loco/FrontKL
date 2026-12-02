@@ -15,8 +15,9 @@ import type { ApiKey } from "@/types";
 import { tx } from "@/i18n/tx";
 
 function keyStatus(key: ApiKey): { kind: "revoked" | "expired" | "active"; label: string; tone: "teal" | "red" | "gray" } {
-  if (key.revoked_at) return { kind: "revoked", label: tx("Revocada"), tone: "red" };
-  if (Date.parse(key.expires_at) <= Date.now()) return { kind: "expired", label: tx("Vencida"), tone: "gray" };
+  // El estado lo calcula la API con el reloj de la base (now() de Postgres), no con el del navegador.
+  if (key.revoked_at || key.status === "revoked") return { kind: "revoked", label: tx("Revocada"), tone: "red" };
+  if (key.status === "expired") return { kind: "expired", label: tx("Vencida"), tone: "gray" };
   return { kind: "active", label: tx("Activa"), tone: "teal" };
 }
 

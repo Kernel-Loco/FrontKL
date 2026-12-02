@@ -133,7 +133,8 @@ const CAPABILITIES: Record<Role, readonly Capability[]> = {
 };
 
 export function canAccessSection(role: Role, id: SectionId): boolean {
-  return ROLE_PERMISSIONS[role].includes(id);
+  // Un rol que el portal no tiene (operator, la cuenta del integrador) no entra a ninguna sección.
+  return Object.hasOwn(ROLE_PERMISSIONS, role) && ROLE_PERMISSIONS[role].includes(id);
 }
 
 export function can(role: Role, capability: Capability): boolean {

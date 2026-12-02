@@ -34,6 +34,8 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
   // Invitaciones hechas en esta pantalla. Mientras invitar siga simulado no existen en la API: no se les cambia el rol
   // ni se les da de baja.
   const [invitedIds, setInvitedIds] = useState<ReadonlySet<string>>(new Set());
+  // Cada vez que se abre una ventana su formulario empieza vacío: el motivo de un cambio nunca pasa al siguiente.
+  const [formKey, setFormKey] = useState(0);
 
   const onInvite = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -74,6 +76,7 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
   const open = (change: Pending) => {
     setMessage(null);
     setReasonError(null);
+    setFormKey((k) => k + 1);
     setPending(change);
   };
 
@@ -128,7 +131,7 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
         title={tx("Usuarios")}
         padded={false}
         action={
-          <ActionButton size="sm" onClick={() => { setMessage(null); setInviteError(null); setInviteOpen(true); }}>
+          <ActionButton size="sm" onClick={() => { setMessage(null); setInviteError(null); setFormKey((k) => k + 1); setInviteOpen(true); }}>
             <UserPlus aria-hidden="true" className="h-3.5 w-3.5" /> {" "}{tx("Invitar usuario")}</ActionButton>
         }
       >
@@ -218,12 +221,13 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
       <Modal
         open={inviteOpen}
         onClose={() => { if (!inviting) setInviteOpen(false); }}
+        busy={inviting}
         title={tx("Invitar usuario")}
         description={llevaEtiqueta("inviteUser") ? tx("Simulado: todavía no se envía ningún correo.")
           : esSimulada("inviteUser") ? tx("Elige el rol con el que entrará. Deberá activar MFA al entrar.")
             : tx("Recibirá un correo para crear su contraseña y activar MFA.")}
       >
-        <form onSubmit={onInvite} noValidate className="space-y-4">
+        <form key={formKey} onSubmit={onInvite} noValidate className="space-y-4">
           <Field label={tx("Nombre completo")} htmlFor="invite-name">
             <input id="invite-name" name="full_name" className={INPUT} autoComplete="off" />
           </Field>
@@ -247,10 +251,10 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
         </form>
       </Modal>
 
-      <Modal open={pending !== null} onClose={() => { if (!saving) setPending(null); }} title={title} description={description}>
-        <form onSubmit={onConfirm} noValidate className="space-y-4">
+      <Modal open={pending !== null} onClose={() => { if (!saving) setPending(null); }} busy={saving} title={title} description={description}>
+        <form key={formKey} onSubmit={onConfirm} noValidate className="space-y-4">
           <Field label={tx("Motivo")} htmlFor="change-reason">
-            <input id="change-reason" name="reason" maxLength={MOTIVO_MAXIMO} className={INPUT} autoComplete="off" />
+            <input id="change-reason" name="reason" maxLength={MOTIVO_MAXIMO * 2} className={INPUT} autoComplete="off" />
           </Field>
           {reasonError && <InlineAlert tone="error">{reasonError}</InlineAlert>}
           <div className="flex justify-end gap-2">

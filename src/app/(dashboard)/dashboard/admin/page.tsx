@@ -21,8 +21,7 @@ export default async function AdminOverviewPage() {
   if (forbidden) return forbidden;
 
   const [users, domains, keys, teams, audit] = await Promise.all([getUsers(), getDomains(), getApiKeys(), getTeamsIntegration(), getAuditLog(5)]);
-  const now = new Date().toISOString();
-  const activeKeys = keys.items.filter((k) => !k.revoked_at && k.expires_at > now).length;
+  const activeKeys = keys.items.filter((k) => k.status === "active" && !k.revoked_at).length;
   const attention = domains.items.filter((d) => d.status !== "removed" && !d.scan_eligibility.can_scan);
 
   return (
@@ -60,7 +59,7 @@ export default async function AdminOverviewPage() {
               {ROLES.map((role) => (
                 <li key={role} className="flex items-center justify-between text-sm">
                   <span className="text-lt-text">{ROLE_LABELS[role]}</span>
-                  <span className="tabular-nums text-lt-muted">{users.items.filter((u) => u.role === role).length}</span>
+                  <span className="tabular-nums text-lt-muted">{users.items.filter((u) => u.is_active && u.role === role).length}</span>
                 </li>
               ))}
             </ul>
