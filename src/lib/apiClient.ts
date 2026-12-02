@@ -3,6 +3,7 @@
 
 import { API_ACTIVITY_EVENT } from "@/config/session";
 import { parseRetryAfter, statusFromFetchFailure, withTimeout } from "./http";
+import { tx } from "@/i18n/tx";
 
 const API_URL = "/api/v1";
 
@@ -29,25 +30,38 @@ export async function apiErrorFromResponse(response: Response): Promise<ApiError
     detail && typeof detail === "object" && "detail" in detail && typeof detail.detail === "string"
       ? detail.detail
       : response.status === 422
-        ? "Revisa los datos e inténtalo de nuevo."
+        ? tx("Revisa los datos e inténtalo de nuevo.")
         : response.statusText;
   return new ApiError(response.status, message, detail, parseRetryAfter(response.headers));
 }
 
 // Rutas de /auth donde un 401 es una respuesta normal (credenciales o código incorrectos), no una sesión vencida.
+// Las passkeys de la cuenta (/auth/passkeys y su registro, RC-331) sí piden sesión; entrar con passkey no.
 function isSessionProtected(path: string) {
+  if (path.startsWith("/auth/passkeys/login/")) return false;
+  if (path === "/auth/passkeys" || path.startsWith("/auth/passkeys/")) return true;
   return !path.startsWith("/auth/") || path === "/auth/me";
 }
 
-type RequestOptions = Omit<RequestInit, "body" | "method"> & { body?: unknown };
+type RequestOptions = Omit<RequestInit, "body" | "method"> & {
+  body?: unknown;
+  /** Tope de tiempo de esta petición; por omisión, el de `REQUEST_TIMEOUT_MS`. */
+  timeoutMs?: number;
+  /** La pide el portal solo, sin nadie delante: no avisa a IdleTimeout de actividad (RC-311). */
+  passive?: boolean;
+};
 
-async function request<T>(method: string, path: string, { body, headers, ...init }: RequestOptions = {}): Promise<T> {
+async function request<T>(
+  method: string,
+  path: string,
+  { body, headers, timeoutMs, passive, ...init }: RequestOptions = {},
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
     ...init,
     method,
-    signal: withTimeout(init.signal),
+    signal: withTimeout(init.signal, timeoutMs),
     // La sesión viaja en la cookie httpOnly emitida por FastAPI; nunca en headers
     // construidos con tokens guardados en el navegador.
     credentials: "same-origin",
@@ -59,7 +73,7 @@ async function request<T>(method: string, path: string, { body, headers, ...init
     body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (error) {
-    throw new ApiError(statusFromFetchFailure(error, init.signal), "Sin conexión con el servicio.");
+    throw new ApiError(statusFromFetchFailure(error, init.signal), tx("Sin conexión con el servicio."));
   }
 
   if (!response.ok) {
@@ -72,7 +86,7 @@ async function request<T>(method: string, path: string, { body, headers, ...init
     throw await apiErrorFromResponse(response);
   }
 
-  if (typeof window !== "undefined" && isSessionProtected(path)) window.dispatchEvent(new Event(API_ACTIVITY_EVENT));
+  if (!passive && typeof window !== "undefined" && isSessionProtected(path)) window.dispatchEvent(new Event(API_ACTIVITY_EVENT));
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
