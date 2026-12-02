@@ -4,13 +4,12 @@ import { test } from "node:test";
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
 
-test("la bitácora declara sus datos de ejemplo y no simula una verificación", () => {
+test("la bitácora usa la API real y verifica la cadena con GET /audit-log/verify (RC-129)", () => {
   const page = read("../app/(dashboard)/dashboard/admin/bitacora/page.tsx");
   const explorer = read("../components/screens/admin/AuditExplorer.tsx");
-  assert.match(page, /<AvisoSimulado datos=\{\["getAuditLog"\]\}/);
-  assert.match(explorer, /<ActionButton variant="secondary" disabled aria-describedby=\{integrityId\}>/);
-  assert.match(explorer, /La verificación todavía no está disponible/);
-  assert.match(explorer, /no permiten comprobar la cadena real/);
+  assert.doesNotMatch(page, /AvisoSimulado/);
+  assert.match(explorer, /await verifyAuditLog\(\)/);
+  assert.doesNotMatch(explorer, /La verificación todavía no está disponible/);
 });
 
 test("el actor platform conserva su etiqueta y está disponible como filtro", () => {

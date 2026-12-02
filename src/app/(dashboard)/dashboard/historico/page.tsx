@@ -4,6 +4,7 @@ import { checkSectionAccess } from "@/components/dashboard/SectionAccess";
 import { DomainTabs, domainTabs } from "@/components/screens/detalle/DomainTabs";
 import { CompareScans } from "@/components/screens/historico/CompareScans";
 import { Delta } from "@/components/screens/historico/Delta";
+import { ReportsCard } from "@/components/screens/historico/ReportsCard";
 import { ScoreChart } from "@/components/screens/historico/ScoreChart";
 import { DomainPicker } from "@/components/screens/shared/DomainPicker";
 import { ReportButton } from "@/components/screens/shared/ReportButton";
@@ -38,6 +39,7 @@ export default async function HistoricoPage({ searchParams }: Props) {
       <div className="space-y-8">
         <PageHeader title={tx("Histórico de escaneos")} />
         <Card><EmptyState title={tx("Todavía no hay escaneos con score")}>{tx("El histórico aparece cuando un dominio verificado termina su primer escaneo.")}</EmptyState></Card>
+        <ReportsCard domains={domains} technical={canAccessSection(user.role, "hallazgos")} canReport={canReport} />
       </div>
     );
   }
@@ -188,6 +190,7 @@ export default async function HistoricoPage({ searchParams }: Props) {
         </div>
       )}
 
+      <ReportsCard domains={domains} technical={canSeeFindings} canReport={canReport} />
     </div>
   );
 }

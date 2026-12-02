@@ -64,7 +64,7 @@ export const SECTIONS: Record<SectionId, SectionConfig> = localized({
   api: section("api", "Acceso API", "/dashboard/admin/api", KeyRound),
   pesos: section("pesos", "Pesos del score", "/dashboard/admin/pesos", Scale),
   fuentes: section("fuentes", "Fuentes", "/dashboard/admin/fuentes", Radar),
-  webhooks: section("webhooks", "Alertas en Teams", "/dashboard/admin/webhooks", Webhook),
+  webhooks: section("webhooks", "Integraciones", "/dashboard/admin/webhooks", Webhook),
   bitacora: section("bitacora", "Bitácora", "/dashboard/admin/bitacora", ScrollText),
 });
 
@@ -97,7 +97,7 @@ export const ROLE_NAVIGATION: Record<Role, NavGroup[]> = localized({
   analista: [{ title: "Monitoreo", items: ["dashboard", "dominios", "detalle", "activos", "hallazgos", "historico", "plan"] }],
   gerente: [{ title: "Monitoreo", items: ["dashboard", "dominios", "detalle", "activos", "historico", "plan"] }],
   admin: [
-    { title: "Monitoreo", items: ["dashboard", "dominios", "activos", "hallazgos", "historico", "plan"] },
+    { title: "Monitoreo", items: ["dashboard", "dominios", "activos", "hallazgos", "historico", "plan", "alertas"] },
     { title: "Administración", items: ["admin", "usuarios", "pesos", "fuentes", "api", "webhooks", "bitacora"] },
   ],
 });

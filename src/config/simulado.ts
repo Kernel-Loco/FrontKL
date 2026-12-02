@@ -10,12 +10,22 @@ type Servicios = typeof import("@/services/adminService") &
   typeof import("@/services/domainService") &
   typeof import("@/services/queries") &
   typeof import("@/services/reportService") &
+  typeof import("@/services/settingsService") &
   typeof import("@/services/userService");
 
 /** Nombre de una función exportada por los servicios. Un nombre mal escrito no compila. */
 export type FuncionDeServicio = keyof Servicios;
 
-export const FUNCIONES_SIMULADAS: readonly FuncionDeServicio[] = [];
+export const FUNCIONES_SIMULADAS: readonly FuncionDeServicio[] = [
+  // Otras integraciones: webhook firmado, SIEM y correo (adminService.ts). Teams ya es real.
+  "getIntegrations",
+  "createIntegration",
+  "setIntegrationEnabled",
+  // Políticas de alerta (settingsService.ts)
+  "getSettings",
+  "getAlertPolicies",
+  "updateAlertPolicies",
+];
 
 /** Prefijo de toda llave o token inventado por el portal (regla 7 del equipo). */
 export const PREFIJO_FALSO = "CIRDAN_FAKE_";
