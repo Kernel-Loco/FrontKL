@@ -76,7 +76,7 @@ export function AlertPoliciesForm({ initial, bands }: { initial: AlertPolicies; 
           <p className="mt-3 text-xs font-medium text-lt-red">{tx("Escribe un número entero de 0 a 100.")}</p>
         )}
         <p className="mt-4 text-xs leading-relaxed text-lt-faint">
-          {tx("El umbral no cambia con los cortes de bandas de la empresa.")}{highFrom !== undefined && tx(" La banda alta de tu empresa empieza en {0}.", highFrom)} {" "}{tx("Las alertas se envían por las integraciones de Webhooks.")}</p>
+          {tx("El umbral no cambia con los cortes de bandas de la empresa.")}{highFrom !== undefined && tx(" La banda alta de tu empresa empieza en {0}.", highFrom)} {" "}{tx("Las alertas se envían por la sección Integraciones.")}</p>
       </Card>
 
       <Card title={tx("Eventos que avisan")} icon={<Bell aria-hidden="true" className="h-4 w-4" />}>

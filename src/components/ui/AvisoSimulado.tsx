@@ -1,4 +1,4 @@
-import { AVISO_DATOS_DE_EJEMPLO, AVISO_SIMULADO, esSimulada, type FuncionDeServicio } from "@/config/simulado";
+import { AVISO_DATOS_DE_EJEMPLO, AVISO_SIMULADO, llevaEtiqueta, type FuncionDeServicio } from "@/config/simulado";
 import { tx } from "@/i18n/tx";
 
 interface AvisoSimuladoProps {
@@ -15,11 +15,12 @@ interface AvisoSimuladoProps {
 
 /**
  * Aviso fijo de las pantallas sin conectar a la API (#190). Va arriba, debajo del título.
- * No pinta nada cuando ninguna de sus funciones sigue en `FUNCIONES_SIMULADAS`.
+ * No pinta nada cuando ninguna de sus funciones sigue en `FUNCIONES_SIMULADAS` o la etiqueta está apagada
+ * (`ETIQUETA_SIMULADO_VISIBLE`).
  */
 export function AvisoSimulado({ acciones = [], datos = [], solo, datosDe, className = "" }: AvisoSimuladoProps) {
-  const simulado = esSimulada(...acciones);
-  const deEjemplo = esSimulada(...datos);
+  const simulado = llevaEtiqueta(...acciones);
+  const deEjemplo = llevaEtiqueta(...datos);
   if (!simulado && !deEjemplo) return null;
 
   return (

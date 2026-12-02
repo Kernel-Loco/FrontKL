@@ -6,7 +6,7 @@
 // esquema de la base y se agregarán al contrato cuando se implementen sus endpoints.
 // Los campos marcados «Propuesto» son campos nuevos en endpoints del contrato que piden
 // las pantallas de LowTide; hay que agregarlos también en BackKL (docs/api_v1/).
-import type { Role } from "./auth";
+import type { ApiRole, Role } from "./auth";
 import type { FindingSource, Severity } from "./findings";
 
 /** Respuesta de toda lista de la API. */
@@ -622,10 +622,61 @@ export interface OrgUser {
   id: string;
   full_name: string;
   email: string;
-  role: Role;
+  /** `null` cuando la cuenta tiene un rol que el portal no administra (por ejemplo, un integrador). */
+  role: Role | null;
   mfa_enabled: boolean;
   is_active: boolean;
   last_login_at: string | null;
+}
+
+/** Una fila de `GET /api/v1/users` o la respuesta de `PATCH /api/v1/users/{id}` (BackKL cirdan/api/usuarios.py). */
+export interface ApiOrgUser {
+  id: string;
+  full_name: string;
+  email: string;
+  role: string;
+  mfa_enabled: boolean;
+  is_active: boolean;
+  last_login_at: string | null;
+}
+
+/** `PATCH /api/v1/users/{id}`: rol o baja, siempre con motivo de 3 a 300 caracteres. */
+export interface UserChangeRequest {
+  role?: ApiRole;
+  is_active?: boolean;
+  reason: string;
+}
+
+/** `GET`, `PUT /api/v1/integrations/teams` (BackKL cirdan/api/integraciones.py). Nunca trae la URL del flujo. */
+export interface TeamsIntegration {
+  configured: boolean;
+  enabled: boolean;
+  host: string | null;
+  updated_at?: string;
+  last_delivery: {
+    status: string;
+    attempt: number;
+    latency_ms: number | null;
+    delivered_at: string | null;
+    last_error: string | null;
+  } | null;
+}
+
+/** `POST /api/v1/integrations/teams/test`. */
+export interface TeamsTestResult {
+  delivered: boolean;
+  status: number | null;
+  error?: string;
+}
+
+/** `GET /api/v1/audit-log/verify` (BackKL cirdan/bitacora.py). */
+export interface AuditVerification {
+  status: "intact" | "broken";
+  checked: number;
+  checked_v1: number;
+  last_chain_seq: number | null;
+  first_broken: { id: string; chain_seq: number; reason: string } | null;
+  verified_at: string;
 }
 
 /** `POST /api/v1/users/invitations` */
@@ -653,11 +704,14 @@ export interface ApiKey {
   id: string;
   name: string;
   key_prefix: string;
+  domain: string | null;
   scopes: string[];
+  created_by: string;
   created_at: string;
   expires_at: string;
   last_used_at: string | null;
   revoked_at: string | null;
+  status: "active" | "expired" | "revoked";
 }
 
 /** `GET /api/v1/settings` */
@@ -765,7 +819,7 @@ export interface AlertPolicies {
 /** `POST /api/v1/api-keys`. Vigencia máxima de 90 días. */
 export interface ApiKeyRequest {
   name: string;
-  scopes: string[];
+  domain: string | null;
   expires_in_days: number;
   /**
    * Declaración del Administrador de que la llave es para un sistema de su propia empresa, no de un
@@ -776,9 +830,8 @@ export interface ApiKeyRequest {
 }
 
 /** La llave completa solo viaja en esta respuesta; después solo se ve su prefijo. */
-export interface ApiKeyCreated {
-  api_key: ApiKey;
-  secret: string;
+export interface ApiKeyCreated extends ApiKey {
+  key: string;
 }
 
 /** `POST /api/v1/integrations` */
@@ -791,7 +844,7 @@ export interface IntegrationRequest {
 
 // ---------------------------------------------------------------- Provisional: bitácora (audit_log)
 
-export type AuditActorType = "user" | "system" | "api_key" | "platform";
+export type AuditActorType = "user" | "system" | "api_key" | "platform" | "operator";
 
 /** `GET /api/v1/audit-log` (solo Admin), del más nuevo al más viejo. */
 export interface AuditEntry {

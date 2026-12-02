@@ -1,16 +1,13 @@
-// Usuarios de la organización (provisional: aún no está en el contrato #21). Solo Admin.
-// Se usa desde el servidor (lista) y desde componentes de cliente (invitar, cambiar rol).
+// Usuarios de la organización: cambio de rol o baja (PATCH /api/v1/users/{id}, solo Admin). La lista se lee en el
+// servidor (queries.ts). Invitar usuarios todavía no está en la API: sigue simulado, con su aviso en pantalla.
+import { apiClient } from "@/lib/apiClient";
 import { mockDelay } from "@/lib/mock";
+import { ROLE_TO_API } from "@/lib/session/shared";
+import { motivoLimpio, toOrgUser } from "@/lib/usuarios";
 import { mockUsers } from "@/mocks/api/provisional";
-import type { InviteRequest, ListResponse, OrgUser, Role } from "@/types";
+import type { ApiOrgUser, InviteRequest, OrgUser, Role, UserChangeRequest } from "@/types";
 import { ServiceError } from "./errors";
 import { tx } from "@/i18n/tx";
-
-export async function getUsers(): Promise<ListResponse<OrgUser>> {
-  // TODO: conectar con backend → GET /users
-  await mockDelay(300);
-  return structuredClone(mockUsers);
-}
 
 export async function inviteUser(request: InviteRequest): Promise<OrgUser> {
   // TODO: conectar con backend → POST /users/invitations
@@ -21,10 +18,12 @@ export async function inviteUser(request: InviteRequest): Promise<OrgUser> {
   return { id: `u-${Date.now()}`, ...request, mfa_enabled: false, is_active: false, last_login_at: null };
 }
 
-export async function changeUserRole(userId: string, role: Role): Promise<OrgUser> {
-  // TODO: conectar con backend → PATCH /users/{id} { role }
-  await mockDelay(400);
-  const user = mockUsers.items.find((u) => u.id === userId);
-  if (!user) throw new ServiceError("not_found", tx("Usuario no encontrado."));
-  return { ...structuredClone(user), role };
+export async function changeUserRole(userId: string, role: Role, reason: string): Promise<OrgUser> {
+  const body: UserChangeRequest = { role: ROLE_TO_API[role], reason: motivoLimpio(reason) };
+  return toOrgUser(await apiClient.patch<ApiOrgUser>(`/users/${encodeURIComponent(userId)}`, body));
+}
+
+export async function setUserActive(userId: string, isActive: boolean, reason: string): Promise<OrgUser> {
+  const body: UserChangeRequest = { is_active: isActive, reason: motivoLimpio(reason) };
+  return toOrgUser(await apiClient.patch<ApiOrgUser>(`/users/${encodeURIComponent(userId)}`, body));
 }

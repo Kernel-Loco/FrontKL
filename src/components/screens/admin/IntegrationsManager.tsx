@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { CHECKBOX, Field, INPUT, SELECT } from "@/components/ui/Field";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ALERT_EVENT_LABELS, INTEGRATION_KIND_LABELS } from "@/config/labels";
-import { esSimulada } from "@/config/simulado";
+import { esSimulada, llevaEtiqueta } from "@/config/simulado";
 import { createIntegration, setIntegrationEnabled } from "@/services/adminService";
 import { getErrorMessage } from "@/services/errors";
 import type { AlertEvent, Integration, IntegrationKind } from "@/types";
@@ -38,7 +38,9 @@ export function IntegrationsManager({ initial }: { initial: Integration[] }) {
       const created = await createIntegration({ kind, name: String(data.get("name") ?? ""), endpoint: String(data.get("endpoint") ?? "").trim(), events });
       setItems((current) => [...current, created]);
       form.reset();
-      setResult({ tone: "success", message: esSimulada("createIntegration") ? tx("Simulado. «{0}» quedó en la lista, sin evento de prueba.", created.name) : tx("«{0}» quedó activa. Enviaremos un evento de prueba.", created.name) });
+      setResult({ tone: "success", message: llevaEtiqueta("createIntegration") ? tx("Simulado. «{0}» quedó en la lista, sin evento de prueba.", created.name)
+        : esSimulada("createIntegration") ? tx("«{0}» quedó en la lista.", created.name)
+          : tx("«{0}» quedó activa. Enviaremos un evento de prueba.", created.name) });
     } catch (error) {
       setResult({ tone: "error", message: getErrorMessage(error) });
     } finally {

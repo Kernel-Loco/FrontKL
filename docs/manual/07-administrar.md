@@ -27,7 +27,7 @@ días, puede limitarse a un dominio y **se muestra una sola vez**: cópiala al c
 
 ![Llaves de API](img/52-admin-llaves.png)
 
-## Webhooks: alertas a Microsoft Teams
+## Integraciones: alertas a Microsoft Teams
 
 Pega la URL de un flujo de Workflows de Teams y LowTide avisa al canal cuando aparece un hallazgo crítico o el riesgo
 de un dominio pasa tu umbral. **Enviar prueba** manda una tarjeta para comprobarlo.

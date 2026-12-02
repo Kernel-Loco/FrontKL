@@ -10,7 +10,6 @@ import { DomainPicker } from "@/components/screens/shared/DomainPicker";
 import { ReportButton } from "@/components/screens/shared/ReportButton";
 import { DataExport } from "@/components/screens/shared/DataExport";
 import { scoredDomains } from "@/components/screens/shared/domainState";
-import { AvisoSimulado } from "@/components/ui/AvisoSimulado";
 import { Card, TableWrap, TD, TH, TR } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { InlineAlert } from "@/components/ui/InlineAlert";
@@ -20,7 +19,6 @@ import { lastScanSummary, latestScan, weeklyChangeNotes } from "@/lib/cambiosSem
 import { formatDate } from "@/lib/format";
 import { coverageIncomplete } from "@/lib/cobertura";
 import { getDomainFindings, getDomains, getDomainScore, getScoreHistory } from "@/services/queries";
-import { getReports } from "@/services/reportService";
 import { tx } from "@/i18n/tx";
 
 export const metadata: Metadata = { title: SECTIONS.historico.label };
@@ -31,20 +29,17 @@ export default async function HistoricoPage({ searchParams }: Props) {
   const { user, forbidden } = await checkSectionAccess("historico");
   if (forbidden) return forbidden;
 
-  const [domainResponse, reports] = await Promise.all([getDomains(), getReports()]);
-  const domains = domainResponse.items;
+  const domains = (await getDomains()).items;
   const options = scoredDomains(domains).map((d) => d.fqdn);
   const { dominio } = await searchParams;
   const fqdn = typeof dominio === "string" && options.includes(dominio) ? dominio : options[0];
   const canReport = can(user.role, "request_report");
-  // Los reportes siguen simulados: solo se muestran los de los dominios de tu empresa.
-  const orgReports = reports.items.filter((r) => r.domain === null || domains.some((d) => d.fqdn === r.domain));
   if (!fqdn) {
     return (
       <div className="space-y-8">
         <PageHeader title={tx("Histórico de escaneos")} />
-        <AvisoSimulado datos={["getReports"]} datosDe={tx("la tarjeta Reportes")} />
-        <ReportsCard reports={orgReports} />
+        <Card><EmptyState title={tx("Todavía no hay escaneos con score")}>{tx("El histórico aparece cuando un dominio verificado termina su primer escaneo.")}</EmptyState></Card>
+        <ReportsCard domains={domains} technical={canAccessSection(user.role, "hallazgos")} canReport={canReport} />
       </div>
     );
   }
@@ -94,7 +89,6 @@ export default async function HistoricoPage({ searchParams }: Props) {
     categories: point.categories,
   }));
   const canOpenDetail = canAccessSection(user.role, "detalle");
-  const domainReports = orgReports.filter((r) => r.domain === fqdn || r.domain === null);
 
   return (
     <div className="space-y-6">
@@ -109,7 +103,6 @@ export default async function HistoricoPage({ searchParams }: Props) {
           </>
         )}
       />
-      <AvisoSimulado datos={["getReports"]} datosDe={tx("la tarjeta Reportes")} />
       {canOpenDetail && <DomainTabs tabs={domainTabs(fqdn, findings?.total ?? 0, "historico", canSeeFindings, true, coverageIncomplete(score))} />}
 
       {hasPartialCoverage && (
@@ -197,7 +190,7 @@ export default async function HistoricoPage({ searchParams }: Props) {
         </div>
       )}
 
-      <ReportsCard reports={domainReports} />
+      <ReportsCard domains={domains} technical={canSeeFindings} canReport={canReport} />
     </div>
   );
 }

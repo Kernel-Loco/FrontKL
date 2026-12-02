@@ -8,13 +8,10 @@ import { KpiTile } from "@/components/screens/dashboard/KpiTile";
 import { domainState } from "@/components/screens/shared/domainState";
 import { TEXT_LINK } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
-import { AvisoSimulado } from "@/components/ui/AvisoSimulado";
 import { Card } from "@/components/ui/Card";
 import { ROLE_LABELS, SECTIONS } from "@/config/permissions";
 import { ROLES } from "@/types";
-import { getApiKeys, getAuditLog, getIntegrations } from "@/services/adminService";
-import { getDomains } from "@/services/queries";
-import { getUsers } from "@/services/userService";
+import { getApiKeys, getAuditLog, getDomains, getTeamsIntegration, getUsers } from "@/services/queries";
 import { tx, localized } from "@/i18n/tx";
 
 export const metadata: Metadata = localized({ title: "Administración" });
@@ -23,20 +20,18 @@ export default async function AdminOverviewPage() {
   const { forbidden } = await checkSectionAccess("admin");
   if (forbidden) return forbidden;
 
-  const [users, domains, keys, integrations, audit] = await Promise.all([getUsers(), getDomains(), getApiKeys(), getIntegrations(), getAuditLog()]);
-  const now = new Date().toISOString();
-  const activeKeys = keys.items.filter((k) => !k.revoked_at && k.expires_at > now).length;
+  const [users, domains, keys, teams, audit] = await Promise.all([getUsers(), getDomains(), getApiKeys(), getTeamsIntegration(), getAuditLog(5)]);
+  const activeKeys = keys.items.filter((k) => k.status === "active" && !k.revoked_at).length;
   const attention = domains.items.filter((d) => d.status !== "removed" && !d.scan_eligibility.can_scan);
 
   return (
     <div className="space-y-8">
       <PageHeader title={tx("Administración")} description={tx("Estado de la organización: usuarios, dominios, accesos e integraciones.")} />
-      <AvisoSimulado datos={["getUsers", "getApiKeys", "getIntegrations", "getAuditLog"]} datosDe={tx("usuarios, llaves de API, integraciones y actividad reciente")} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiTile label={tx("Usuarios activos")} value={users.items.filter((u) => u.is_active).length} hint={tx("{0} en total", users.total)} />
         <KpiTile label={tx("Dominios")} value={domains.items.filter((d) => d.status !== "removed").length} hint={tx("{0} requieren atención", attention.length)} />
         <KpiTile label={tx("Llaves de API activas")} value={activeKeys} />
-        <KpiTile label={tx("Integraciones activas")} value={integrations.items.filter((i) => i.enabled).length} hint={tx("{0} configuradas", integrations.total)} />
+        <KpiTile label={tx("Canal de Teams")} value={teams.configured && teams.enabled ? tx("Conectado") : tx("Sin conectar")} hint={teams.host ?? undefined} />
       </div>
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <div className="space-y-6">
@@ -64,7 +59,7 @@ export default async function AdminOverviewPage() {
               {ROLES.map((role) => (
                 <li key={role} className="flex items-center justify-between text-sm">
                   <span className="text-lt-text">{ROLE_LABELS[role]}</span>
-                  <span className="tabular-nums text-lt-muted">{users.items.filter((u) => u.role === role).length}</span>
+                  <span className="tabular-nums text-lt-muted">{users.items.filter((u) => u.is_active && u.role === role).length}</span>
                 </li>
               ))}
             </ul>

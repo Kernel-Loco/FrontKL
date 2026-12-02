@@ -82,8 +82,14 @@ test("el Detalle de un dominio sin score usa el estado de la tabla Dominios", ()
 });
 
 test("Usuarios e Integraciones no prometen correo ni evento mientras son simulados", () => {
-  assert.match(leer("components/screens/admin/UsersManager.tsx"), /esSimulada\("inviteUser"\) \? "Simulado: todavía no se envía ningún correo\."/);
-  assert.match(leer("components/screens/admin/IntegrationsManager.tsx"), /esSimulada\("createIntegration"\) \? tx\("Simulado\. .*sin evento de prueba\."/);
+  const usuarios = leer("components/screens/admin/UsersManager.tsx");
+  const integraciones = leer("components/screens/admin/IntegrationsManager.tsx");
+  assert.match(usuarios, /llevaEtiqueta\("inviteUser"\) \? "Simulado: todavía no se envía ningún correo\."/);
+  assert.match(integraciones, /llevaEtiqueta\("createIntegration"\) \? tx\("Simulado\. .*sin evento de prueba\."/);
+  // Sin etiqueta (decisión del 2 dic) tampoco prometen correo ni evento: eso solo lo dice la rama de cuando ya son reales.
+  assert.match(usuarios, /esSimulada\("inviteUser"\)\s*\? tx\("\{0\} quedó en la lista como invitado\."/);
+  assert.match(usuarios, /esSimulada\("inviteUser"\) \? "Elige el rol con el que entrará\./);
+  assert.match(integraciones, /esSimulada\("createIntegration"\) \? tx\("«\{0\}» quedó en la lista\.", created\.name\)/);
 });
 
 test("el tope de 8 h tiene su propio aviso en el login", () => {

@@ -50,13 +50,21 @@ export function messageForStatus(status: number, retryAfter?: number): string | 
   return undefined;
 }
 
-/** `apiMessageOn403`: el 403 muestra el detail de la API (p. ej. dominio sin autorización vigente, #24) en vez del de rol. */
-export function getErrorMessage(error: unknown, { apiMessageOn403 = false }: { apiMessageOn403?: boolean } = {}): string {
+/**
+ * `apiMessageOn403`: el 403 muestra el detail de la API (p. ej. dominio sin autorización vigente, #24) en vez del de rol.
+ * `apiMessageOn503`: el 503 con detail propio (p. ej. falta configuración en el servidor) lo muestra en vez de «intenta
+ * de nuevo en unos minutos», que no sirve cuando reintentar no lo arregla.
+ */
+export function getErrorMessage(
+  error: unknown,
+  { apiMessageOn403 = false, apiMessageOn503 = false }: { apiMessageOn403?: boolean; apiMessageOn503?: boolean } = {},
+): string {
   if (error instanceof ServiceError) return error.message;
   if (error instanceof ApiError) {
     // 401 de /auth (credenciales o código incorrectos) trae su propio mensaje; sin él es sesión vencida.
     if (error.status === 401 && error.message) return error.message;
     if (apiMessageOn403 && error.status === 403 && hasApiDetail(error)) return error.message;
+    if (apiMessageOn503 && error.status === 503 && hasApiDetail(error)) return error.message;
     const own = messageForStatus(error.status, error.retryAfter);
     if (own) return own;
     // Los demás 4xx de FastAPI ya traen un mensaje en español apto para mostrar.

@@ -64,7 +64,7 @@ export const SECTIONS: Record<SectionId, SectionConfig> = localized({
   api: section("api", "Acceso API", "/dashboard/admin/api", KeyRound),
   pesos: section("pesos", "Pesos del score", "/dashboard/admin/pesos", Scale),
   fuentes: section("fuentes", "Fuentes", "/dashboard/admin/fuentes", Radar),
-  webhooks: section("webhooks", "Webhooks", "/dashboard/admin/webhooks", Webhook),
+  webhooks: section("webhooks", "Integraciones", "/dashboard/admin/webhooks", Webhook),
   bitacora: section("bitacora", "Bitácora", "/dashboard/admin/bitacora", ScrollText),
 });
 
@@ -133,7 +133,8 @@ const CAPABILITIES: Record<Role, readonly Capability[]> = {
 };
 
 export function canAccessSection(role: Role, id: SectionId): boolean {
-  return ROLE_PERMISSIONS[role].includes(id);
+  // Un rol que el portal no tiene (operator, la cuenta del integrador) no entra a ninguna sección.
+  return Object.hasOwn(ROLE_PERMISSIONS, role) && ROLE_PERMISSIONS[role].includes(id);
 }
 
 export function can(role: Role, capability: Capability): boolean {

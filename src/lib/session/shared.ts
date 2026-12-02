@@ -4,7 +4,13 @@ import type { ApiRole, ApiUser, Role, User } from "@/types";
 
 export const SESSION_COOKIE = "lt_session";
 
-const ROLE_FROM_API: Record<ApiRole, Role> = { analyst: "analista", manager: "gerente", admin: "admin" };
+export const ROLE_FROM_API: Record<ApiRole, Role> = { analyst: "analista", manager: "gerente", admin: "admin" };
+export const ROLE_TO_API: Record<Role, ApiRole> = { analista: "analyst", gerente: "manager", admin: "admin" };
+
+/** El rol de /auth/me es uno de los que el portal tiene. operator (cuenta del integrador) entra solo por la API. */
+export function esRolDelPortal(role: unknown): role is ApiRole {
+  return typeof role === "string" && Object.hasOwn(ROLE_FROM_API, role);
+}
 
 export function toUser(user: ApiUser): User {
   const { idle_timeout_seconds: idle, absolute_expires_in_seconds: absolute } = user;
