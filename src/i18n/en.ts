@@ -184,6 +184,7 @@ export const EN: Record<string, string> = {
   "Certificado nuevo": "New certificate",
   "certificados": "certificates",
   "Cobertura": "Coverage",
+  "Versión de pesos": "Weights version",
   "Cobertura completa": "Full coverage",
   "Cobertura parcial": "Partial coverage",
   "Cobertura parcial.": "Partial coverage.",
