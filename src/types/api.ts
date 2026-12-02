@@ -187,7 +187,7 @@ interface ScoreBase {
   method: ScoreMethod;
   model_version: string | null;
   model_fallback_reason: string | null;
-  rule_set_version: number;
+  rule_set_version?: number | null;
   reason: ScoreReason;
   partial_coverage: boolean;
   /** Fuentes que la empresa tenía apagadas en el escaneo de este score (RC-235). Explican partial_coverage. */
