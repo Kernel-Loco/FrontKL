@@ -50,6 +50,7 @@ export const EN: Record<string, string> = {
   "Abierto": "Open",
   "Abiertos": "Open",
   "Abre el enlace en este mismo navegador. Si pides otro, el anterior deja de servir.": "Open the link in this same browser. If you request another one, the previous one stops working.",
+  "¿No te llega el correo? Tu dominio puede no recibir correo. Escribe a equipo@lowtidesec.com desde un medio que el equipo reconozca y te da una contraseña temporal.": "Not getting the email? Your domain may not receive mail. Write to equipo@lowtidesec.com from a channel the team recognizes and they will give you a temporary password.",
   "Abre la impresión del navegador con el reporte: elige Guardar como PDF": "Opens the browser's print dialog with the report: choose Save as PDF",
   "Abrir menú": "Open menu",
   "Acceso API": "API access",
