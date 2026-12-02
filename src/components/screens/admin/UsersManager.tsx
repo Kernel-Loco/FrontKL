@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { UserPlus } from "lucide-react";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card, TableWrap, TD, TH, TR } from "@/components/ui/Card";
@@ -8,10 +9,11 @@ import { Field, INPUT, SELECT } from "@/components/ui/Field";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { Modal } from "@/components/ui/Modal";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/config/permissions";
+import { esSimulada } from "@/config/simulado";
 import { formatDateTime } from "@/lib/format";
 import { MOTIVO_MAXIMO, MOTIVO_MINIMO, motivoValido } from "@/lib/usuarios";
 import { getErrorMessage } from "@/services/errors";
-import { changeUserRole, setUserActive } from "@/services/userService";
+import { changeUserRole, inviteUser, setUserActive } from "@/services/userService";
 import { ROLES, type OrgUser, type Role } from "@/types";
 import { tx } from "@/i18n/tx";
 
@@ -26,6 +28,46 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
   const [saving, setSaving] = useState(false);
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviting, setInviting] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  // Invitaciones hechas en esta pantalla. Mientras invitar siga simulado no existen en la API: no se les cambia el rol
+  // ni se les da de baja.
+  const [invitedIds, setInvitedIds] = useState<ReadonlySet<string>>(new Set());
+
+  const onInvite = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const full_name = String(data.get("full_name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const role = String(data.get("role")) as Role;
+    if (!full_name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setInviteError(tx("Escribe el nombre y un correo válido."));
+      return;
+    }
+    if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+      setInviteError(tx("Ya existe un usuario con ese correo."));
+      return;
+    }
+    setInviting(true);
+    setInviteError(null);
+    try {
+      const invited = await inviteUser({ full_name, email, role });
+      setUsers((current) => [...current, invited]);
+      setInvitedIds((current) => new Set(current).add(invited.id));
+      setInviteOpen(false);
+      setMessage({
+        tone: "success",
+        text: esSimulada("inviteUser")
+          ? tx("Simulado. {0} quedó en la lista, sin correo de invitación.", email)
+          : tx("Enviamos la invitación a {0}. Deberá activar MFA al entrar.", email),
+      });
+    } catch (error) {
+      setInviteError(getErrorMessage(error));
+    } finally {
+      setInviting(false);
+    }
+  };
 
   const open = (change: Pending) => {
     setMessage(null);
@@ -80,7 +122,14 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <Card title={tx("Usuarios")} padded={false} action={tx("{0} activos", users.filter((u) => u.is_active).length)}>
+      <Card
+        title={tx("Usuarios")}
+        padded={false}
+        action={
+          <ActionButton size="sm" onClick={() => { setMessage(null); setInviteError(null); setInviteOpen(true); }}>
+            <UserPlus aria-hidden="true" className="h-3.5 w-3.5" /> {" "}{tx("Invitar usuario")}</ActionButton>
+        }
+      >
         {message && <InlineAlert tone={message.tone} className="mx-5 mt-4">{message.text}</InlineAlert>}
         <TableWrap>
           <table className="mt-2 w-full min-w-[760px]">
@@ -97,7 +146,8 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
             <tbody>
               {users.map((u) => {
                 const isMe = u.email.toLowerCase() === currentUserEmail.toLowerCase();
-                const locked = isMe || u.role === null;
+                const invited = invitedIds.has(u.id);
+                const locked = isMe || invited || u.role === null;
                 return (
                   <tr key={u.id} className={TR}>
                     <td className={TD}>
@@ -128,7 +178,10 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
                       )}
                     </td>
                     <td className={TD}>{u.mfa_enabled ? <Badge tone="teal">{tx("Activo")}</Badge> : <Badge tone="amber">{tx("Pendiente")}</Badge>}</td>
-                    <td className={TD}>{u.is_active ? <Badge tone="green" dot>{tx("Activo")}</Badge> : <Badge tone="gray" dot>{tx("De baja")}</Badge>}</td>
+                    <td className={TD}>
+                      {invited ? <Badge tone="gray" dot>{tx("Invitado")}</Badge>
+                        : u.is_active ? <Badge tone="green" dot>{tx("Activo")}</Badge> : <Badge tone="gray" dot>{tx("De baja")}</Badge>}
+                    </td>
                     <td className={`${TD} whitespace-nowrap text-[13px] text-lt-muted`}>{u.last_login_at ? formatDateTime(u.last_login_at) : tx("Nunca")}</td>
                     <td className={`${TD} text-right`}>
                       {!locked && (
@@ -159,6 +212,36 @@ export function UsersManager({ initial, currentUserEmail }: { initial: OrgUser[]
           ))}
         </ul>
       </Card>
+
+      <Modal
+        open={inviteOpen}
+        onClose={() => { if (!inviting) setInviteOpen(false); }}
+        title={tx("Invitar usuario")}
+        description={esSimulada("inviteUser") ? tx("Simulado: todavía no se envía ningún correo.") : tx("Recibirá un correo para crear su contraseña y activar MFA.")}
+      >
+        <form onSubmit={onInvite} noValidate className="space-y-4">
+          <Field label={tx("Nombre completo")} htmlFor="invite-name">
+            <input id="invite-name" name="full_name" className={INPUT} autoComplete="off" />
+          </Field>
+          <Field label={tx("Correo")} htmlFor="invite-email">
+            <input id="invite-email" name="email" type="email" className={INPUT} autoComplete="off" />
+          </Field>
+          <Field label={tx("Rol")} htmlFor="invite-role">
+            <select id="invite-role" name="role" defaultValue="analista" className={SELECT}>
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {ROLE_LABELS[r]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {inviteError && <InlineAlert tone="error">{inviteError}</InlineAlert>}
+          <div className="flex justify-end gap-2">
+            <ActionButton variant="ghost" onClick={() => setInviteOpen(false)} disabled={inviting}>{tx("Cancelar")}</ActionButton>
+            <ActionButton type="submit" loading={inviting}>{tx("Enviar invitación")}</ActionButton>
+          </div>
+        </form>
+      </Modal>
 
       <Modal open={pending !== null} onClose={() => { if (!saving) setPending(null); }} title={title} description={description}>
         <form onSubmit={onConfirm} noValidate className="space-y-4">

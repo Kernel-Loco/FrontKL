@@ -17,6 +17,8 @@ type Servicios = typeof import("@/services/adminService") &
 export type FuncionDeServicio = keyof Servicios;
 
 export const FUNCIONES_SIMULADAS: readonly FuncionDeServicio[] = [
+  // Invitar usuarios (userService.ts). La lista, el rol y la baja ya son reales.
+  "inviteUser",
   // Otras integraciones: webhook firmado, SIEM y correo (adminService.ts). Teams ya es real.
   "getIntegrations",
   "createIntegration",

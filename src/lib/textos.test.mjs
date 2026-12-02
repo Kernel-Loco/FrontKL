@@ -81,7 +81,8 @@ test("el Detalle de un dominio sin score usa el estado de la tabla Dominios", ()
   assert.match(detalle, /status === "expired" \? "Venció el" : "Autorizado hasta"/);
 });
 
-test("Integraciones no promete evento mientras es simulada", () => {
+test("Usuarios e Integraciones no prometen correo ni evento mientras son simulados", () => {
+  assert.match(leer("components/screens/admin/UsersManager.tsx"), /esSimulada\("inviteUser"\) \? "Simulado: todavía no se envía ningún correo\."/);
   assert.match(leer("components/screens/admin/IntegrationsManager.tsx"), /esSimulada\("createIntegration"\) \? tx\("Simulado\. .*sin evento de prueba\."/);
 });
 
