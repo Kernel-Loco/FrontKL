@@ -1266,4 +1266,7 @@ export const EN: Record<string, string> = {
   "Última actualización": "Last update",
   "Último envío": "Last delivery",
   "Último error": "Last error",
+  "falta un registro o cambió el orden": "a record is missing or the order changed",
+  "no apunta al registro anterior": "it doesn't point to the previous record",
+  "su contenido cambió": "its content changed",
 };
