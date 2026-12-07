@@ -12,7 +12,7 @@
     "revisar:simulado": "node scripts/revisar-simulado.mjs"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.6",
+    "@hookform/resolvers": "^7.0.10",
     "@simplewebauthn/browser": "14.0.0",
     "altcha": "3.6.0",
     "lucide-react": "^1.72.0",
